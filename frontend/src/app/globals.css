@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+:root {
+  --background: #FAFAF8;
+  --foreground: #0A0A0A;
+  --brand-yellow: #F5C518;
+  --brand-yellow-hover: #E5B70E;
+  --card-dark: #0A0A0A;
+  --card-light: #FFFFFF;
+  --card-border: #ECECE8;
+  --muted-text: #666666;
+}
+
+@theme {
+  --color-primary: #0A0A0A;
+  --color-canvas: #FAFAF8;
+  --color-accent-yellow: #F5C518;
+  --color-accent-hover: #E5B70E;
+  --color-subtle-border: #ECECE8;
+  --color-card-border-dark: #1F1F1F;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Smooth scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Custom animations */
+@keyframes marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 25s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Floating card soft shadow */
+.shadow-card {
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
+}
+
+.shadow-float {
+  box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.12);
+}
