@@ -2,9 +2,9 @@ import { Project } from '@/types';
 
 export const siteData = {
   brand: {
-    name: 'FirstPlace',
-    tagline: 'We drive growth to your business',
-    subtext: "Unlock your brand's potential with our proven marketing expertise. From strategy to execution, we drive growth.",
+    name: 'Zovixe Digital Studio',
+    tagline: 'Scale Your Operations with Intelligent Systems Architecture',
+    subtext: "Stop patching operational bottlenecks with generic AI tools. We build custom, repeatable AI frameworks that streamline your sales pipeline, automate customer onboarding, and free up your core team to focus on growth.",
   },
   navigation: [
     { label: 'Why Us', href: '#why-us' },
@@ -12,12 +12,12 @@ export const siteData = {
     { label: 'Portfolio', href: '#portfolio' },
   ],
   services: [
-    { name: 'Web Design', variant: 'dark', rotation: '-rotate-2' },
-    { name: 'Social Media', variant: 'outline', rotation: 'rotate-1' },
-    { name: 'Marketing', variant: 'dark', rotation: 'rotate-3' },
-    { name: 'Paid Ads', variant: 'outline', rotation: '-rotate-3' },
-    { name: 'Branding', variant: 'outline', rotation: 'rotate-2' },
-    { name: 'Content Creation', variant: 'dark', rotation: '-rotate-1' },
+    { name: 'Systems Audit', variant: 'dark', rotation: '-rotate-2' },
+    { name: 'AI Workflows', variant: 'outline', rotation: 'rotate-1' },
+    { name: 'Sales Automation', variant: 'dark', rotation: 'rotate-3' },
+    { name: 'Onboarding', variant: 'outline', rotation: '-rotate-3' },
+    { name: 'Support Systems', variant: 'outline', rotation: 'rotate-2' },
+    { name: 'Operational Scaling', variant: 'dark', rotation: '-rotate-1' },
   ],
   stats: {
     users: '1.2M+',
@@ -34,37 +34,37 @@ export const siteData = {
   },
   whyUs: [
     {
-      id: 'expertise',
-      title: 'Expertise and Specialization',
+      id: 'sales-automation',
+      title: 'Sales Pipeline Automation',
       description:
-        'Access to a team with expertise in various marketing disciplines, ensuring your campaigns are well-founded and effective.',
+        'Never let a high-value lead slip through the cracks. We implement intelligent systems that capture, qualify, and route leads automatically, ensuring your sales team only spends time closing warm prospects.',
     },
     {
-      id: 'perspective',
-      title: 'Fresh Perspectives',
+      id: 'customer-onboarding',
+      title: 'Frictionless Customer Onboarding',
       description:
-        "We bring an outsider's perspective to your brand. This fresh perspective can help you stay ahead and adapt to changing market trends.",
+        'Turn a disjointed client intake process into a seamless, automated experience. We build customized workflows that collect data, provision accounts, and guide new clients through their first steps with zero manual intervention.',
     },
     {
-      id: 'scalability',
-      title: 'Scalability and Flexibility',
+      id: 'support-systems',
+      title: 'Operational & Support Systems',
       description:
-        "Whether you're a small startup or a large corporation, we can help you scale your services to meet your needs.",
+        'Free up your expensive talent. We deploy internal AI tools and automated triage systems that handle routine queries, document retrieval, and basic support tickets so your core team can focus on high-leverage work.',
     },
     {
-      id: 'resources',
-      title: 'Resource Optimization',
+      id: 'systems-architecture',
+      title: 'Structural Systems Architecture',
       description:
-        'Instead of hiring and training an in-house team, you can tap into our existing infrastructure, saving both time and money.',
+        'Most "AI consultants" simply want to sell you the latest generic chatbot. We take a structural approach. As systems architects, we diagnose bottlenecks and build the engine, ensuring your team knows exactly how to drive it.',
     },
   ],
   about: {
-    heading: 'Get to know us a little more',
+    heading: "Growth Shouldn't Break Your Business",
     description:
-      "Our approach combines strategic thinking with innovative tactics to drive tangible results and achieve our clients' goals. We are dedicated to delivering exceptional value and helping businesses thrive in the ever-evolving marketplace.",
-    teamBadge: '#1 Team!',
+      "For service-based businesses and lean teams, rapid growth often exposes structural cracks. If your team is spending more time managing processes than delivering value, you have a systems problem. The Solution isn't more software. It's better architecture.",
+    teamBadge: 'Built for Ambitious Teams',
     teamBadgeText:
-      "We've helped hundreds of partners, ranging from startups to medium-sized businesses achieve their goals. And stellar feedback — is our reward!",
+      "We specialize in partnering with high-growth startups and service-based companies that have proven product-market fit but are struggling with the friction of scaling. We act as your dedicated systems architects.",
     imageSrc: '/images/team.jpg',
   },
   fallbackProjects: [
@@ -79,7 +79,7 @@ export const siteData = {
         'In a world saturated with digital noise, our client needed to make a bold statement and leave a lasting impression through immersive wall marketing strategy.',
       image_url: '/images/portfolio-marketing.jpg',
       quote: 'A bold statement that cut straight through the noise.',
-      client_name: 'FirstPlace Studio',
+      client_name: 'Zovixe Studio',
       order: 1,
       is_featured: true,
     },

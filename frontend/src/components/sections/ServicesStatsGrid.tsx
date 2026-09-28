@@ -3,13 +3,20 @@
 import React from 'react';
 import { Quote, Sparkles } from 'lucide-react';
 import { siteData } from '@/data/siteData';
+import { motion } from 'framer-motion';
 
 export const ServicesStatsGrid: React.FC = () => {
   return (
     <section className="px-4 sm:px-6 max-w-6xl mx-auto pb-20 sm:pb-28">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5 lg:gap-6 items-stretch">
         {/* CARD 1: Services Tag Cloud Collage */}
-        <div className="bg-white rounded-[24px] p-6 sm:p-7 border border-neutral-200/90 shadow-card flex flex-col justify-between min-h-[300px] hover:shadow-float transition-shadow duration-300">
+        <motion.div 
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-100px" }}
+          transition={{ duration: 0.8, ease: "easeOut" }}
+          className="bg-white rounded-[24px] p-6 sm:p-7 border border-neutral-200/90 shadow-card flex flex-col justify-between min-h-[300px] hover:shadow-float transition-shadow duration-300"
+        >
           <div>
             <h3 className="text-xl font-bold tracking-tight text-[#0A0A0A]">
               Services
@@ -58,10 +65,16 @@ export const ServicesStatsGrid: React.FC = () => {
           <div className="text-[11px] text-neutral-400 font-medium tracking-wide">
             End-to-end full service capabilities
           </div>
-        </div>
+        </motion.div>
 
         {/* CARD 2: Stacked Metrics Cards */}
-        <div className="flex flex-col gap-4">
+        <motion.div 
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-100px" }}
+          transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
+          className="flex flex-col gap-4"
+        >
           {/* Top Black Card */}
           <div className="bg-[#0A0A0A] text-white rounded-[24px] p-6 sm:p-7 flex flex-col justify-center border border-neutral-900 shadow-card hover:shadow-float transition-all duration-300 group">
             <div className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white group-hover:text-[#F5C518] transition-colors">
@@ -81,10 +94,16 @@ export const ServicesStatsGrid: React.FC = () => {
               {siteData.stats.fundingCaption}
             </p>
           </div>
-        </div>
+        </motion.div>
 
         {/* CARD 3: Testimonial & Reviewer Avatars */}
-        <div className="bg-white rounded-[24px] p-6 sm:p-7 border border-neutral-200/90 shadow-card flex flex-col justify-between min-h-[300px] hover:shadow-float transition-shadow duration-300">
+        <motion.div 
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-100px" }}
+          transition={{ duration: 0.8, delay: 0.4, ease: "easeOut" }}
+          className="bg-white rounded-[24px] p-6 sm:p-7 border border-neutral-200/90 shadow-card flex flex-col justify-between min-h-[300px] hover:shadow-float transition-shadow duration-300"
+        >
           <div>
             <div className="w-9 h-9 rounded-full bg-neutral-100 flex items-center justify-center text-neutral-800 mb-6">
               <Quote className="w-5 h-5 fill-neutral-800" />
@@ -108,7 +127,7 @@ export const ServicesStatsGrid: React.FC = () => {
               Verified Partners
             </span>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

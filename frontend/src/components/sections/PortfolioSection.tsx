@@ -6,6 +6,7 @@ import { Project, ProjectCategory } from '@/types';
 import { siteData } from '@/data/siteData';
 import { apiClient } from '@/lib/api-client';
 import { ArrowUpRight } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 
 const CATEGORIES: { key: ProjectCategory; label: string }[] = [
   { key: 'marketing', label: 'Marketing' },
@@ -46,6 +47,18 @@ export const PortfolioSection: React.FC = () => {
     };
   }, [activeCategory]);
 
+  // Auto-cycle categories every 6 seconds
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setActiveCategory((current) => {
+        const currentIndex = CATEGORIES.findIndex((c) => c.key === current);
+        return CATEGORIES[(currentIndex + 1) % CATEGORIES.length].key;
+      });
+    }, 6000);
+
+    return () => clearInterval(timer);
+  }, [activeCategory]);
+
   // Find the selected project or fallback
   const currentProject =
     projects.find((p) => p.category === activeCategory) ||
@@ -55,14 +68,26 @@ export const PortfolioSection: React.FC = () => {
   return (
     <section id="portfolio" className="py-24 sm:py-32 px-4 sm:px-6 lg:px-12 max-w-6xl mx-auto">
       {/* Section Heading */}
-      <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
+      <motion.div 
+        initial={{ opacity: 0, y: 30 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-100px" }}
+        transition={{ duration: 0.8, ease: "easeOut" }}
+        className="text-center max-w-2xl mx-auto mb-10 sm:mb-12"
+      >
         <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-[#0A0A0A]">
           Incredible projects we have worked on
         </h2>
-      </div>
+      </motion.div>
 
       {/* Filter Pills */}
-      <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 mb-12 sm:mb-16">
+      <motion.div 
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-100px" }}
+        transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
+        className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 mb-12 sm:mb-16"
+      >
         {CATEGORIES.map((cat) => {
           const isActive = activeCategory === cat.key;
           return (
@@ -79,16 +104,26 @@ export const PortfolioSection: React.FC = () => {
             </button>
           );
         })}
-      </div>
+      </motion.div>
 
       {/* Showcase Card */}
-      <div
-        className={`bg-white rounded-[32px] p-6 sm:p-10 lg:p-12 border border-neutral-200/90 shadow-card transition-all duration-300 ${
-          isTransitioning ? 'opacity-70 scale-[0.99]' : 'opacity-100 scale-100'
-        }`}
+      <motion.div
+        initial={{ opacity: 0, y: 30 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-100px" }}
+        transition={{ duration: 0.8, delay: 0.4, ease: "easeOut" }}
+        className="bg-white rounded-[32px] p-6 sm:p-10 lg:p-12 border border-neutral-200/90 shadow-card overflow-hidden"
       >
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          {/* Left: Project Details */}
+        <AnimatePresence mode="wait">
+          <motion.div 
+            key={activeCategory}
+            initial={{ opacity: 0, y: 10, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -10, scale: 0.98 }}
+            transition={{ duration: 0.4, ease: "easeOut" }}
+            className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center"
+          >
+            {/* Left: Project Details */}
           <div className="lg:col-span-5 space-y-6">
             <div className="space-y-3">
               <span className="text-xs font-bold uppercase tracking-widest text-[#F5C518]">
@@ -135,8 +170,9 @@ export const PortfolioSection: React.FC = () => {
               </div>
             </div>
           </div>
-        </div>
-      </div>
+          </motion.div>
+        </AnimatePresence>
+      </motion.div>
     </section>
   );
 };

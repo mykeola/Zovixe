@@ -11,24 +11,25 @@ export const Footer: React.FC<FooterProps> = ({ onBookCallClick }) => {
   return (
     <footer id="contact" className="bg-[#0A0A0A] text-white pt-16 sm:pt-20 pb-12 px-4 sm:px-6 lg:px-12 border-t border-neutral-900">
       <div className="max-w-6xl mx-auto space-y-12">
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-8 pb-12 border-b border-neutral-800">
-          <div>
-            <span className="text-2xl font-bold tracking-tight text-white">
-              FirstPlace
-            </span>
-            <p className="mt-2 text-xs sm:text-sm text-neutral-400 max-w-sm">
-              We drive exponential growth and brand authority through data-backed creative execution.
+        <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-10 pb-12 border-b border-neutral-800">
+          <div className="max-w-2xl">
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-white leading-tight">
+              Ready to Remove Your Operational Bottlenecks?
+            </h2>
+            <p className="mt-4 text-sm sm:text-base text-neutral-400 leading-relaxed">
+              The first step isn't a sales pitch—it's a diagnosis. We offer a high-value, no-obligation systems audit to founders and business owners. We will analyze your current workflows, identify your biggest points of friction, and provide a structural architectural blueprint on how AI can streamline your operations.
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+          <div className="flex-shrink-0">
             <Button
-              size="md"
+              size="lg"
               variant="yellow"
               showArrow={true}
               onClick={onBookCallClick}
+              className="w-full sm:w-auto px-8 py-4 font-semibold"
             >
-              Book a call
+              Book Your Structural Systems Audit Today
             </Button>
           </div>
         </div>
@@ -45,12 +46,12 @@ export const Footer: React.FC<FooterProps> = ({ onBookCallClick }) => {
             <a href="#portfolio" className="hover:text-white transition-colors">
               Portfolio
             </a>
-            <a href="mailto:hello@firstplacemarketing.com" className="hover:text-white transition-colors">
-              hello@firstplacemarketing.com
+            <a href="mailto:hello@zovixe.com" className="hover:text-white transition-colors">
+              hello@zovixe.com
             </a>
           </div>
 
-          <p>© 2026 FirstPlace Agency. All rights reserved.</p>
+          <p>© 2026 Zovixe Digital Studio. All rights reserved.</p>
         </div>
       </div>
     </footer>

@@ -88,7 +88,7 @@ export const BookCallModal: React.FC<BookCallModalProps> = ({ isOpen, onClose })
           </div>
           <h4 className="text-2xl font-bold text-neutral-900">You're on the list!</h4>
           <p className="text-neutral-600 text-sm max-w-sm mx-auto">
-            Thank you for reaching out to <span className="font-semibold text-black">FirstPlace</span>. Our lead strategist will review your brand goals and reach out within 24 hours.
+            Thank you for reaching out to <span className="font-semibold text-black">Zovixe Digital Studio</span>. Our lead strategist will review your brand goals and reach out within 24 hours.
           </p>
           <div className="pt-4">
             <Button variant="dark" showArrow={false} onClick={handleClose} className="w-full">

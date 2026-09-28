@@ -16,7 +16,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onBookCallClick }) => {
           href="#"
           className="text-base sm:text-lg font-bold tracking-tight text-white hover:text-[#F5C518] transition-colors"
         >
-          FirstPlace
+          Zovixe Digital Studio
         </a>
 
         {/* Center navigation links */}

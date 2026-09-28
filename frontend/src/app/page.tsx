@@ -7,6 +7,7 @@ import { ServicesStatsGrid } from '@/components/sections/ServicesStatsGrid';
 import { WhyUsSection } from '@/components/sections/WhyUsSection';
 import { AboutSection } from '@/components/sections/AboutSection';
 import { PortfolioSection } from '@/components/sections/PortfolioSection';
+import CustomerReviews from '@/components/sections/CustomerReviews';
 import { ClientLogos } from '@/components/sections/ClientLogos';
 import { InfiniteMarquee } from '@/components/sections/InfiniteMarquee';
 import { Footer } from '@/components/sections/Footer';
@@ -45,6 +46,9 @@ export default function HomePage() {
 
       {/* 7. Client Logos */}
       <ClientLogos />
+
+      {/* 7.5 Customer Reviews */}
+      <CustomerReviews />
 
       {/* 8. Full-width Yellow CTA Ticker */}
       <InfiniteMarquee onBookCallClick={handleOpenBookModal} />

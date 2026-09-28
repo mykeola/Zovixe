@@ -9,20 +9,20 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "FirstPlace — We Drive Growth to Your Business",
+  title: "AI Consulting & Systems Architecture for Growing Businesses | Zovixe Digital Studio",
   description:
-    "Unlock your brand's potential with our proven marketing expertise. From strategy to execution, we drive growth.",
+    "We build repeatable AI frameworks and automated systems for service-based businesses and startups. Eliminate operational bottlenecks in sales, onboarding, and support.",
   keywords: [
-    "marketing agency",
-    "web design",
-    "brand strategy",
-    "growth marketing",
-    "FirstPlace",
+    "AI Consulting",
+    "Systems Architecture",
+    "Business Automation",
+    "Workflow Optimization",
+    "Zovixe Digital Studio",
   ],
   openGraph: {
-    title: "FirstPlace — We Drive Growth to Your Business",
+    title: "AI Consulting & Systems Architecture for Growing Businesses | Zovixe Digital Studio",
     description:
-      "Unlock your brand's potential with our proven marketing expertise. From strategy to execution, we drive growth.",
+      "We build repeatable AI frameworks and automated systems for service-based businesses and startups. Eliminate operational bottlenecks in sales, onboarding, and support.",
     type: "website",
   },
 };
