@@ -35,7 +35,7 @@ const testimonialsData = [
   },
 ];
 
-function calculateGap(width) {
+function calculateGap(width: number) {
   const minWidth = 600;
   const maxWidth = 1000;
   const minGap = 40;
@@ -49,12 +49,15 @@ function calculateGap(width) {
 export function CircularTestimonials({
   testimonials = testimonialsData,
   autoplay = true,
+}: {
+  testimonials?: typeof testimonialsData;
+  autoplay?: boolean;
 }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [containerWidth, setContainerWidth] = useState(600);
 
-  const imageContainerRef = useRef(null);
-  const autoplayIntervalRef = useRef(null);
+  const imageContainerRef = useRef<HTMLDivElement>(null);
+  const autoplayIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const testimonialsLength = useMemo(() => testimonials.length, [testimonials]);
   const activeTestimonial = useMemo(
@@ -94,7 +97,7 @@ export function CircularTestimonials({
     if (autoplayIntervalRef.current) clearInterval(autoplayIntervalRef.current);
   }, [testimonialsLength]);
 
-  function getImageStyle(index) {
+  function getImageStyle(index: number): React.CSSProperties {
     const gap = calculateGap(containerWidth);
     const maxStickUp = gap * 0.7;
     const isActive = index === activeIndex;

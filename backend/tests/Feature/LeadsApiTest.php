@@ -26,7 +26,7 @@ final class LeadsApiTest extends TestCase
         $response->assertStatus(201)
             ->assertJson([
                 'success' => true,
-                'message' => 'Thank you! Your call request has been received. Our team will contact you shortly.',
+                'message' => 'Contact details recorded. Please complete your system qualification.',
                 'data' => [
                     'name' => 'Alex Morgan',
                     'email' => 'alex@example.com',
@@ -37,7 +37,69 @@ final class LeadsApiTest extends TestCase
 
         $this->assertDatabaseHas('leads', [
             'email' => 'alex@example.com',
-            'status' => 'new',
+            'status' => 'partial',
+            'qualification_step' => 1,
+            'is_completed' => 0,
+        ]);
+    }
+
+    public function test_can_progressively_qualify_lead(): void
+    {
+        $initial = $this->postJson('/api/v1/leads', [
+            'name' => 'Sarah Connor',
+            'email' => 'sarah@skynet-defense.com',
+            'phone' => '+1 555 0199',
+        ]);
+
+        $initial->assertStatus(201);
+        $leadId = $initial->json('data.id');
+
+        // Step 2: Company details
+        $step2 = $this->patchJson("/api/v1/leads/{$leadId}/qualify", [
+            'company' => 'Cyberdyne Systems',
+            'website' => 'https://cyberdyne.ai',
+            'business_model' => 'Enterprise B2B',
+            'team_size' => '50-200',
+            'revenue_range' => '$5M - $20M',
+            'qualification_step' => 2,
+        ]);
+
+        $step2->assertStatus(200)
+            ->assertJson([
+                'success' => true,
+                'data' => [
+                    'company' => 'Cyberdyne Systems',
+                    'qualification_step' => 2,
+                    'is_completed' => false,
+                ],
+            ]);
+
+        // Step 3 & 4: Bottleneck & completion
+        $step4 = $this->patchJson("/api/v1/leads/{$leadId}/qualify", [
+            'primary_bottleneck' => 'Manual Onboarding & CRM Silos',
+            'tech_stack' => ['Salesforce', 'HubSpot', 'Zapier'],
+            'budget_range' => '$25,000 - $50,000',
+            'timeline' => 'Within 30 Days',
+            'target_roi' => 'Reduce client onboarding churn by 40%',
+            'is_completed' => true,
+        ]);
+
+        $step4->assertStatus(200)
+            ->assertJson([
+                'success' => true,
+                'message' => 'Thank you! Your systems audit request has been fully qualified.',
+                'data' => [
+                    'primary_bottleneck' => 'Manual Onboarding & CRM Silos',
+                    'is_completed' => true,
+                    'status' => 'qualified',
+                    'qualification_step' => 4,
+                ],
+            ]);
+
+        $this->assertDatabaseHas('leads', [
+            'id' => $leadId,
+            'is_completed' => 1,
+            'status' => 'qualified',
         ]);
     }
 

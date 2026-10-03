@@ -39,6 +39,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onBookCallClick }) => {
           >
             Portfolio
           </a>
+          <a
+            href="/blog"
+            className="hover:text-[#F5C518] transition-colors"
+          >
+            Blog
+          </a>
         </div>
 
         {/* Right CTA */}

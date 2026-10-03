@@ -29,6 +29,7 @@ final class StoreLeadRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'min:2', 'max:255'],
             'email' => ['required', 'string', 'email:rfc', 'max:255'],
+            'phone' => ['nullable', 'string', 'max:50'],
             'company' => ['nullable', 'string', 'max:255'],
             'service_interest' => ['nullable', 'string', 'max:255'],
             'message' => ['nullable', 'string', 'max:5000'],
@@ -43,10 +44,10 @@ final class StoreLeadRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'Your full name is required to book a consultation call.',
+            'name.required' => 'Your full name is required to begin your systems audit.',
             'name.min' => 'The provided name must contain at least 2 characters.',
             'name.max' => 'The provided name cannot exceed 255 characters.',
-            'email.required' => 'A valid work email address is required so we can contact you.',
+            'email.required' => 'A valid work email address is required so our team can follow up.',
             'email.email' => 'The provided email address format is invalid. Please provide a standard address (e.g., name@company.com).',
             'company.max' => 'Company name cannot exceed 255 characters.',
             'service_interest.max' => 'Service interest selection cannot exceed 255 characters.',

@@ -52,6 +52,7 @@ export const Footer: React.FC<FooterProps> = ({ onBookCallClick }) => {
           </div>
 
           <p>© 2026 Zovixe Digital Studio. All rights reserved.</p>
+          <p>Mivex Capital Group.</p>
         </div>
       </div>
     </footer>
