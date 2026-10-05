@@ -64,7 +64,7 @@ export function LeadsCRMView() {
     business_model: 'B2B SaaS / Product',
     team_size: '11 - 50',
     revenue_range: '$500k - $2M',
-    service_interest: 'Custom Web Platform & Scalable Architecture',
+    service_interest: 'AI Implementation Partner',
     primary_bottleneck: '',
     budget_range: '$10,000 - $25,000',
     timeline: 'Within 30 Days',
@@ -1122,6 +1122,21 @@ export function LeadsCRMView() {
                     <option value="$50k+ Tier-1 Systems">$50k+ Tier-1 Systems</option>
                   </select>
                 </div>
+              </div>
+
+              <div>
+                <label className="font-bold text-neutral-300 block mb-1">Service Required *</label>
+                <select
+                  value={createForm.service_interest}
+                  onChange={(e) => setCreateForm({ ...createForm, service_interest: e.target.value })}
+                  className="w-full px-3.5 py-2 rounded-xl bg-[#0A0A0A] border border-[#2A2A2A] text-white focus:outline-none focus:border-[#F5C518]"
+                >
+                  <option value="AI Implementation Partner">AI Implementation Partner</option>
+                  <option value="AI Consulting Partner">AI Consulting Partner</option>
+                  <option value="Enterprise AI Implementation">Enterprise AI Implementation</option>
+                  <option value="Forward Deployed Engineering">Forward Deployed Engineering</option>
+                  <option value="Startup Accelerator">Startup Accelerator</option>
+                </select>
               </div>
 
               <div>

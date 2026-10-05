@@ -9,14 +9,15 @@ import { ArrowUpRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const CATEGORIES: { key: ProjectCategory; label: string }[] = [
-  { key: 'marketing', label: 'Marketing' },
-  { key: 'web_design', label: 'Web Design' },
-  { key: 'branding', label: 'Branding' },
-  { key: 'social_media', label: 'Social Media' },
+  { key: 'ai_implementation', label: 'AI Implementation Partner' },
+  { key: 'ai_consulting', label: 'AI Consulting Partner' },
+  { key: 'enterprise_ai', label: 'Enterprise AI Implementation' },
+  { key: 'forward_deployed', label: 'Forward Deployed Engineering' },
+  { key: 'startup_accelerator', label: 'Startup Accelerator' },
 ];
 
 export const PortfolioSection: React.FC = () => {
-  const [activeCategory, setActiveCategory] = useState<ProjectCategory>('marketing');
+  const [activeCategory, setActiveCategory] = useState<ProjectCategory>('ai_implementation');
   const [projects, setProjects] = useState<Project[]>(siteData.fallbackProjects);
   const [isTransitioning, setIsTransitioning] = useState(false);
 

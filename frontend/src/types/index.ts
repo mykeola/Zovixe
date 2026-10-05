@@ -1,4 +1,20 @@
-export type ProjectCategory = 'marketing' | 'web_design' | 'branding' | 'social_media';
+export const ZOVIXE_SERVICES = [
+  'AI Implementation Partner',
+  'AI Consulting Partner',
+  'Enterprise AI Implementation',
+  'Forward Deployed Engineering',
+  'Startup Accelerator',
+] as const;
+
+export type ZovixeService = (typeof ZOVIXE_SERVICES)[number];
+
+export type ProjectCategory =
+  | 'ai_implementation'
+  | 'ai_consulting'
+  | 'enterprise_ai'
+  | 'forward_deployed'
+  | 'startup_accelerator'
+  | string;
 
 export interface Project {
   id: number;

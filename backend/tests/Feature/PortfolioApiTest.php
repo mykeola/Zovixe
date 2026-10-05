@@ -22,20 +22,20 @@ final class PortfolioApiTest extends TestCase
             ->assertJson([
                 'success' => true,
             ])
-            ->assertJsonCount(4, 'data');
+            ->assertJsonCount(5, 'data');
     }
 
     public function test_can_filter_portfolio_projects_by_category(): void
     {
         $this->seed(PortfolioSeeder::class);
 
-        $response = $this->getJson('/api/v1/projects?category=marketing');
+        $response = $this->getJson('/api/v1/projects?category=ai_implementation');
 
         $response->assertStatus(200)
             ->assertJson([
                 'success' => true,
             ])
-            ->assertJsonPath('data.0.category', 'marketing')
-            ->assertJsonPath('data.0.title', 'WE LIKE YOU. TOO :)');
+            ->assertJsonPath('data.0.category', 'ai_implementation')
+            ->assertJsonPath('data.0.title', 'OmniFlow Autonomous Workflow Engine');
     }
 }

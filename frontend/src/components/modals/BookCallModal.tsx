@@ -44,8 +44,11 @@ export const BookCallModal: React.FC<BookCallModalProps> = ({ isOpen, onClose })
   const [teamSize, setTeamSize] = useState('11 - 50');
   const [revenueRange, setRevenueRange] = useState('$500k - $2M');
 
+  // Step 1: Service Interest
+  const [serviceInterest, setServiceInterest] = useState<string>('AI Implementation Partner');
+
   // Step 3: Operational Bottlenecks & Stack
-  const [primaryBottleneck, setPrimaryBottleneck] = useState('Custom Web Platform & Scalable Architecture');
+  const [primaryBottleneck, setPrimaryBottleneck] = useState('AI Implementation & Autonomous Workflows');
   const [techStack, setTechStack] = useState<string[]>(['Next.js / React', 'Laravel / PHP']);
   const [message, setMessage] = useState('');
 
@@ -87,7 +90,8 @@ export const BookCallModal: React.FC<BookCallModalProps> = ({ isOpen, onClose })
     setBusinessModel('B2B SaaS / Product');
     setTeamSize('11 - 50');
     setRevenueRange('$500k - $2M');
-    setPrimaryBottleneck('Custom Web Platform & Scalable Architecture');
+    setServiceInterest('AI Implementation Partner');
+    setPrimaryBottleneck('AI Implementation & Autonomous Workflows');
     setTechStack(['Next.js / React', 'Laravel / PHP']);
     setMessage('');
     setBudgetRange('$10,000 - $25,000');
@@ -139,7 +143,7 @@ export const BookCallModal: React.FC<BookCallModalProps> = ({ isOpen, onClose })
         name: name.trim(),
         email: email.trim(),
         phone: phone.trim() || undefined,
-        service_interest: primaryBottleneck,
+        service_interest: serviceInterest,
         source: attribution.source,
         medium: attribution.medium,
         campaign: attribution.campaign,
@@ -401,6 +405,42 @@ export const BookCallModal: React.FC<BookCallModalProps> = ({ isOpen, onClose })
                 className="w-full px-4 py-3 rounded-2xl border border-neutral-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-black/10 focus:border-black transition"
               />
             </div>
+
+            <div className="sm:col-span-2 pt-1">
+              <label className="block text-xs font-bold text-neutral-800 uppercase tracking-wider mb-1.5 flex items-center justify-between">
+                <span>Primary Service Required</span>
+                <span className="text-[10px] text-neutral-500 font-normal lowercase">(select core offering)</span>
+              </label>
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  'AI Implementation Partner',
+                  'AI Consulting Partner',
+                  'Enterprise AI Implementation',
+                  'Forward Deployed Engineering',
+                  'Startup Accelerator',
+                ].map((service) => {
+                  const isSelected = serviceInterest === service;
+                  return (
+                    <button
+                      key={service}
+                      type="button"
+                      onClick={() => {
+                        setServiceInterest(service);
+                        setPrimaryBottleneck(service);
+                      }}
+                      className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
+                        isSelected
+                          ? 'bg-black text-white border-black shadow-xs font-bold'
+                          : 'bg-white text-neutral-700 border-neutral-300 hover:border-black'
+                      }`}
+                    >
+                      {isSelected ? '✓ ' : ''}
+                      {service}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
 
           <div className="pt-4 border-t border-neutral-200 flex items-center justify-between">
@@ -601,10 +641,11 @@ export const BookCallModal: React.FC<BookCallModalProps> = ({ isOpen, onClose })
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {[
-                { title: 'Custom Web Platform & Scalable Architecture', desc: 'Slow monolith, scalability or frontend/backend decoupling.' },
-                { title: 'Brand Identity & High-Converting UI/UX', desc: 'Outdated aesthetic not converting enterprise buyers.' },
-                { title: 'Automated Client Onboarding & CRM Silos', desc: 'Manual processes causing churn and high operational costs.' },
-                { title: 'Legacy Tech Debt & Performance Optimization', desc: 'Fragile codebase, slow load times, poor developer velocity.' },
+                { title: 'AI Implementation & Autonomous Workflows', desc: 'Manual processes causing churn, sales drop-off, and high operational overhead.' },
+                { title: 'AI Consulting & Systems Architecture', desc: 'Diagnosing bottlenecks and structuring scalable multi-agent blueprints.' },
+                { title: 'Enterprise AI & Private Infrastructure', desc: 'Isolated LLM pipelines, air-gapped retrieval, and enterprise compliance.' },
+                { title: 'Forward Deployed Engineering', desc: 'Dedicated engineers embedded to automate operations and deploy integrations.' },
+                { title: 'Startup Acceleration & Rapid Scaling', desc: '0-to-1 automated foundation and modular MVP acceleration for venture teams.' },
               ].map((item) => (
                 <button
                   key={item.title}

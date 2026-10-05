@@ -24,42 +24,31 @@ export const ServicesStatsGrid: React.FC = () => {
           </div>
 
           <div className="relative py-6 flex flex-wrap gap-2.5 items-center justify-center">
-            {/* Tag 1: Web Design */}
-            <div className="w-full flex justify-center -mb-1">
-              <span className="inline-block bg-[#0A0A0A] text-white text-xs font-semibold px-4 py-2 rounded-full -rotate-2 hover:rotate-0 hover:scale-105 transition-transform duration-200 shadow-sm cursor-default">
-                Web Design
-              </span>
-            </div>
-
-            {/* Tag 2: Social Media & Marketing */}
-            <div className="flex items-center gap-2 justify-center">
-              <span className="inline-block bg-white text-black border border-neutral-300 text-xs font-medium px-3.5 py-1.5 rounded-full rotate-1 hover:rotate-0 hover:scale-105 transition-transform duration-200 shadow-sm cursor-default">
-                Social Media
-              </span>
-              <span className="inline-block bg-[#0A0A0A] text-white text-xs font-semibold px-4 py-2 rounded-full rotate-3 hover:rotate-0 hover:scale-105 transition-transform duration-200 shadow-sm cursor-default">
-                Marketing
-              </span>
-            </div>
-
-            {/* Sparkle + Paid Ads + Branding */}
-            <div className="flex items-center gap-2 justify-center">
-              <span className="w-6 h-6 rounded-full bg-[#F5C518]/20 flex items-center justify-center text-[#F5C518] hover:scale-125 transition-transform duration-200">
-                <Sparkles className="w-3.5 h-3.5 fill-[#F5C518]" />
-              </span>
-              <span className="inline-block bg-white text-black border border-neutral-300 text-xs font-medium px-3.5 py-1.5 rounded-full -rotate-2 hover:rotate-0 hover:scale-105 transition-transform duration-200 shadow-sm cursor-default">
-                Paid Ads
-              </span>
-              <span className="inline-block bg-white text-black border border-neutral-300 text-xs font-medium px-3.5 py-1.5 rounded-full rotate-2 hover:rotate-0 hover:scale-105 transition-transform duration-200 shadow-sm cursor-default">
-                Branding
-              </span>
-            </div>
-
-            {/* Content Creation */}
-            <div className="w-full flex justify-center -mt-1">
-              <span className="inline-block bg-[#0A0A0A] text-white text-xs font-semibold px-4 py-2 rounded-full -rotate-1 hover:rotate-0 hover:scale-105 transition-transform duration-200 shadow-sm cursor-default">
-                Content Creation
-              </span>
-            </div>
+            {siteData.services.map((service, index) => {
+              const isDark = service.variant === 'dark';
+              const isFullRow = index === 0 || index === 2 || index === 4;
+              return (
+                <div
+                  key={service.name}
+                  className={`flex items-center justify-center gap-1.5 ${isFullRow ? 'w-full' : ''}`}
+                >
+                  {index === 3 && (
+                    <span className="w-6 h-6 rounded-full bg-[#F5C518]/20 flex items-center justify-center text-[#F5C518] hover:scale-125 transition-transform duration-200">
+                      <Sparkles className="w-3.5 h-3.5 fill-[#F5C518]" />
+                    </span>
+                  )}
+                  <span
+                    className={`inline-block text-xs font-semibold px-4 py-2 rounded-full transition-transform duration-200 shadow-sm cursor-default hover:rotate-0 hover:scale-105 ${service.rotation} ${
+                      isDark
+                        ? 'bg-[#0A0A0A] text-white'
+                        : 'bg-white text-black border border-neutral-300 font-medium px-3.5 py-1.5'
+                    }`}
+                  >
+                    {service.name}
+                  </span>
+                </div>
+              );
+            })}
           </div>
 
           <div className="text-[11px] text-neutral-400 font-medium tracking-wide">
