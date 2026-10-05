@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Sparkles, Brain, Zap, CheckCircle2 } from 'lucide-react';
+import { Sparkles, Brain, Zap } from 'lucide-react';
 
 export const ModelPartnersSection: React.FC = () => {
   const partners = [
@@ -10,6 +10,8 @@ export const ModelPartnersSection: React.FC = () => {
       name: 'Anthropic',
       family: 'Claude',
       icon: Sparkles,
+      iconColor: 'bg-red-50 text-red-600 border border-red-200/70',
+      dotColor: 'bg-red-500',
       points: [
         'Long-context reasoning & analysis',
         'Constitutional AI safety guarantees',
@@ -21,6 +23,8 @@ export const ModelPartnersSection: React.FC = () => {
       name: 'OpenAI',
       family: 'GPT & o-series',
       icon: Brain,
+      iconColor: 'bg-[#F5C518]/20 text-black border border-[#F5C518]/50',
+      dotColor: 'bg-[#F5C518]',
       points: [
         'Frontier multimodal reasoning (text, image, voice)',
         'Mature tool-use & agentic frameworks',
@@ -32,6 +36,8 @@ export const ModelPartnersSection: React.FC = () => {
       name: 'Google',
       family: 'Gemini & Vertex AI',
       icon: Zap,
+      iconColor: 'bg-red-50 text-red-600 border border-red-200/70',
+      dotColor: 'bg-red-500',
       points: [
         'Massive context windows (1M+ tokens)',
         'Native multimodal (video, audio, code)',
@@ -51,9 +57,9 @@ export const ModelPartnersSection: React.FC = () => {
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E6F4EA] border border-emerald-200/60 text-[#059669] text-xs sm:text-sm font-semibold mb-6 shadow-xs"
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F5C518]/15 border border-[#F5C518]/50 text-black text-xs sm:text-sm font-bold mb-6 shadow-2xs"
           >
-            <CheckCircle2 className="w-4 h-4 text-[#059669]" />
+            <Sparkles className="w-3.5 h-3.5 fill-[#F5C518] text-black" />
             <span>Model-Agnostic AI Implementation Partner</span>
           </motion.div>
 
@@ -95,7 +101,7 @@ export const ModelPartnersSection: React.FC = () => {
               >
                 <div>
                   {/* Icon badge */}
-                  <div className="w-12 h-12 rounded-2xl bg-[#ECFDF5] text-[#059669] flex items-center justify-center mb-6">
+                  <div className={`w-12 h-12 rounded-2xl ${partner.iconColor} flex items-center justify-center mb-6`}>
                     <Icon className="w-6 h-6 stroke-[2]" />
                   </div>
 
@@ -111,7 +117,7 @@ export const ModelPartnersSection: React.FC = () => {
                   <ul className="space-y-3.5">
                     {partner.points.map((pt, pIdx) => (
                       <li key={pIdx} className="flex items-start gap-3 text-neutral-700 text-xs sm:text-sm leading-relaxed">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#059669] mt-2 flex-shrink-0" />
+                        <span className={`w-1.5 h-1.5 rounded-full ${partner.dotColor} mt-2 flex-shrink-0`} />
                         <span>{pt}</span>
                       </li>
                     ))}

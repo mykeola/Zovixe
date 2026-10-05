@@ -67,15 +67,15 @@ export const WhyFdeComparisonSection: React.FC = () => {
   const renderCellContent = (value: string | boolean) => {
     if (value === true) {
       return (
-        <span className="inline-flex items-center justify-center text-[#059669]">
-          <Check className="w-5 h-5 stroke-[2.5]" />
+        <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#F5C518] text-black shadow-xs mx-auto">
+          <Check className="w-3.5 h-3.5 stroke-[3]" />
         </span>
       );
     }
     if (value === false) {
       return (
-        <span className="inline-flex items-center justify-center text-red-500">
-          <X className="w-5 h-5 stroke-[2.5]" />
+        <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-red-50 text-red-500 border border-red-200/60 shadow-xs mx-auto">
+          <X className="w-3.5 h-3.5 stroke-[2.5]" />
         </span>
       );
     }
@@ -121,9 +121,9 @@ export const WhyFdeComparisonSection: React.FC = () => {
                 <th className="py-5 px-6 text-sm font-semibold text-neutral-500 w-1/4">
                   Capability
                 </th>
-                <th className="py-5 px-6 text-center w-1/4 bg-[#ECFDF5]/80 border-x border-emerald-100">
-                  <div className="text-[#059669] font-bold text-base tracking-tight">FDE Team</div>
-                  <div className="text-xs text-[#059669]/80 font-normal">Our Approach</div>
+                <th className="py-5 px-6 text-center w-1/4 bg-[#F5C518]/20 border-x border-[#F5C518]/40">
+                  <div className="text-black font-extrabold text-base tracking-tight">FDE Team</div>
+                  <div className="text-xs text-[#92400E] font-bold">Our Approach</div>
                 </th>
                 <th className="py-5 px-6 text-center w-1/4 text-neutral-800">
                   <div className="font-bold text-sm sm:text-base text-neutral-900">Traditional Outsourcing</div>
@@ -141,9 +141,9 @@ export const WhyFdeComparisonSection: React.FC = () => {
                   <td className="py-4 px-6 text-sm font-medium text-neutral-900">
                     {row.capability}
                   </td>
-                  <td className="py-4 px-6 text-center bg-[#ECFDF5]/60 border-x border-emerald-100">
+                  <td className="py-4 px-6 text-center bg-[#F5C518]/10 border-x border-[#F5C518]/25">
                     {typeof row.fde === 'string' ? (
-                      <span className="font-bold text-sm sm:text-base text-[#059669]">
+                      <span className="font-extrabold text-xs sm:text-sm text-black bg-[#F5C518] px-3 py-1 rounded-full shadow-xs inline-block">
                         {row.fde}
                       </span>
                     ) : (

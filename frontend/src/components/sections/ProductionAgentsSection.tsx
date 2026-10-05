@@ -137,9 +137,9 @@ export const ProductionAgentsSection: React.FC<ProductionAgentsSectionProps> = (
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E6F4EA] border border-emerald-200/60 text-[#059669] text-xs sm:text-sm font-semibold mb-6 shadow-xs"
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F5C518]/15 border border-[#F5C518]/50 text-black text-xs sm:text-sm font-bold mb-6 shadow-2xs"
           >
-            <Sparkles className="w-3.5 h-3.5 text-[#059669]" />
+            <Sparkles className="w-3.5 h-3.5 fill-[#F5C518] text-black" />
             <span>New &middot; Production-ready Finance AI Agents</span>
           </motion.div>
 
@@ -150,7 +150,7 @@ export const ProductionAgentsSection: React.FC<ProductionAgentsSectionProps> = (
             transition={{ duration: 0.6, delay: 0.1 }}
             className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-[#0A0A0A] leading-tight"
           >
-            10 AI agents your <span className="text-[#059669] italic font-serif">finance team</span> can deploy in weeks
+            10 AI agents your <span className="text-red-600 italic font-serif">finance team</span> can deploy in weeks
           </motion.h2>
 
           <motion.p
@@ -180,18 +180,24 @@ export const ProductionAgentsSection: React.FC<ProductionAgentsSectionProps> = (
                   transition={{ duration: 0.4, delay: idx * 0.1 }}
                   className={`bg-white rounded-3xl p-8 border ${
                     isLead
-                      ? 'border-emerald-300 ring-2 ring-emerald-500/10 shadow-md'
+                      ? 'border-[#F5C518] ring-2 ring-[#F5C518]/30 shadow-md'
                       : 'border-neutral-200/80 shadow-xs'
                   } flex flex-col justify-between hover:shadow-md transition-all`}
                 >
                   <div>
                     {/* Icon & Category Header */}
                     <div className="flex items-center gap-3.5 mb-6">
-                      <div className="w-10 h-10 rounded-2xl bg-[#ECFDF5] text-[#059669] flex items-center justify-center flex-shrink-0">
+                      <div
+                        className={`w-10 h-10 rounded-2xl ${
+                          isLead
+                            ? 'bg-[#F5C518]/20 border border-[#F5C518]/50 text-black'
+                            : 'bg-red-50 border border-red-200/60 text-red-600'
+                        } flex items-center justify-center flex-shrink-0`}
+                      >
                         <Icon className="w-5 h-5 stroke-[2]" />
                       </div>
                       <div>
-                        <span className="block text-[10px] sm:text-[11px] font-bold text-neutral-400 tracking-wider uppercase">
+                        <span className="block text-[10px] sm:text-[11px] font-bold text-neutral-500 tracking-wider uppercase">
                           {agent.category}
                         </span>
                         <h3 className="text-lg sm:text-xl font-bold text-[#0A0A0A] tracking-tight">
@@ -210,7 +216,7 @@ export const ProductionAgentsSection: React.FC<ProductionAgentsSectionProps> = (
                   <button
                     type="button"
                     onClick={() => onBookCallClick?.(`AI Agent: ${agent.name}`)}
-                    className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#059669] hover:text-[#047857] transition-colors group text-left"
+                    className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-red-600 hover:text-red-700 transition-colors group text-left"
                   >
                     <span>Explore agent</span>
                     <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
@@ -239,11 +245,11 @@ export const ProductionAgentsSection: React.FC<ProductionAgentsSectionProps> = (
                 onClick={() => setActiveAgentId(agent.id)}
                 className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${
                   isSelected
-                    ? 'bg-white text-[#059669] font-bold shadow-xs border border-emerald-300'
-                    : 'text-neutral-600 hover:text-neutral-900 hover:bg-neutral-200/50'
+                    ? 'bg-[#F5C518] text-black font-extrabold shadow-xs border border-[#F5C518]'
+                    : 'text-neutral-700 hover:text-neutral-950 hover:bg-neutral-200/60'
                 }`}
               >
-                <Icon className={`w-3.5 h-3.5 ${isSelected ? 'text-[#059669]' : 'text-neutral-500'}`} />
+                <Icon className={`w-3.5 h-3.5 ${isSelected ? 'text-black stroke-[2.5]' : 'text-neutral-500'}`} />
                 <span>{agent.name}</span>
               </button>
             );
