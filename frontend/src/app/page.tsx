@@ -4,7 +4,12 @@ import React, { useState } from 'react';
 import { Navbar } from '@/components/sections/Navbar';
 import { Hero } from '@/components/sections/Hero';
 import { ServicesStatsGrid } from '@/components/sections/ServicesStatsGrid';
+import { HiringHardSection } from '@/components/sections/HiringHardSection';
 import { WhyUsSection } from '@/components/sections/WhyUsSection';
+import { WhyFdeComparisonSection } from '@/components/sections/WhyFdeComparisonSection';
+import { ModelPartnersSection } from '@/components/sections/ModelPartnersSection';
+import { ProductionAgentsSection } from '@/components/sections/ProductionAgentsSection';
+import { EngagementModelsSection } from '@/components/sections/EngagementModelsSection';
 import { AboutSection } from '@/components/sections/AboutSection';
 import { PortfolioSection } from '@/components/sections/PortfolioSection';
 import CustomerReviews from '@/components/sections/CustomerReviews';
@@ -15,8 +20,12 @@ import { BookCallModal } from '@/components/modals/BookCallModal';
 
 export default function HomePage() {
   const [isBookModalOpen, setIsBookModalOpen] = useState(false);
+  const [selectedService, setSelectedService] = useState<string>('AI Implementation Partner');
 
-  const handleOpenBookModal = () => {
+  const handleOpenBookModal = (service?: string) => {
+    if (service) {
+      setSelectedService(service);
+    }
     setIsBookModalOpen(true);
   };
 
@@ -26,40 +35,56 @@ export default function HomePage() {
 
   return (
     <main className="min-h-screen relative flex flex-col bg-[#FAFAF8]">
-      {/* Floating Pill Navbar */}
-      <Navbar onBookCallClick={handleOpenBookModal} />
+      {/* 1. Floating Pill Navbar */}
+      <Navbar onBookCallClick={() => handleOpenBookModal()} />
 
       {/* 2. Hero Section */}
-      <Hero onBookCallClick={handleOpenBookModal} />
+      <Hero onBookCallClick={() => handleOpenBookModal('AI Implementation Partner')} />
 
       {/* 3. Stats / Services 3-column row */}
       <ServicesStatsGrid />
 
-      {/* 4. Why Our Clients Choose Us (Full-width black section) */}
+      {/* 4. Hiring Engineers is Hard. We Make It Easy (Traditional Hiring vs FDE Teams) */}
+      <HiringHardSection onBookCallClick={() => handleOpenBookModal('Forward Deployed Engineering')} />
+
+      {/* 5. Why Partner With Us (Full-width dark section) */}
       <WhyUsSection />
 
-      {/* 5. Get to Know Us a Little More (Team photo + #1 Team card) */}
+      {/* 6. Why FDE Team? 9-Capability Comparison Matrix */}
+      <WhyFdeComparisonSection />
+
+      {/* 7. Model-Agnostic Partner: Anthropic, OpenAI, Google */}
+      <ModelPartnersSection />
+
+      {/* 8. 10 Production-Ready AI Agents Interactive Catalog */}
+      <ProductionAgentsSection onBookCallClick={(agent) => handleOpenBookModal(agent || 'Enterprise AI Implementation')} />
+
+      {/* 9. Flexible Engagement Models (Dedicated FDE, Project Pods, Startup Accelerator) */}
+      <EngagementModelsSection onBookCallClick={(model) => handleOpenBookModal(model || 'Forward Deployed Engineering')} />
+
+      {/* 10. Get to Know Us a Little More (Team photo + #1 Team card) */}
       <AboutSection />
 
-      {/* 6. Portfolio Showcase with Interactive Category Filters */}
+      {/* 11. Portfolio Showcase with Interactive Category Filters */}
       <PortfolioSection />
 
-      {/* 7. Client Logos */}
+      {/* 12. Client Logos */}
       <ClientLogos />
 
-      {/* 7.5 Customer Reviews */}
+      {/* 13. Customer Reviews */}
       <CustomerReviews />
 
-      {/* 8. Full-width Yellow CTA Ticker */}
-      <InfiniteMarquee onBookCallClick={handleOpenBookModal} />
+      {/* 14. Full-width Yellow CTA Ticker */}
+      <InfiniteMarquee onBookCallClick={() => handleOpenBookModal()} />
 
-      {/* Footer */}
-      <Footer onBookCallClick={handleOpenBookModal} />
+      {/* 15. Footer */}
+      <Footer onBookCallClick={() => handleOpenBookModal()} />
 
       {/* Lead Capture Modal connected to Laravel 11 backend API */}
       <BookCallModal
         isOpen={isBookModalOpen}
         onClose={handleCloseBookModal}
+        initialService={selectedService}
       />
     </main>
   );

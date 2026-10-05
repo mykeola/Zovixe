@@ -25,9 +25,14 @@ import { getAttributionContext } from '@/lib/attribution';
 interface BookCallModalProps {
   isOpen: boolean;
   onClose: () => void;
+  initialService?: string;
 }
 
-export const BookCallModal: React.FC<BookCallModalProps> = ({ isOpen, onClose }) => {
+export const BookCallModal: React.FC<BookCallModalProps> = ({
+  isOpen,
+  onClose,
+  initialService,
+}) => {
   // Step navigation (1: Contact, 2: Company/Scale, 3: Bottlenecks/Stack, 4: Budget/ROI, 5: Success)
   const [step, setStep] = useState<number>(1);
   const [leadId, setLeadId] = useState<number | null>(null);
@@ -46,6 +51,12 @@ export const BookCallModal: React.FC<BookCallModalProps> = ({ isOpen, onClose })
 
   // Step 1: Service Interest
   const [serviceInterest, setServiceInterest] = useState<string>('AI Implementation Partner');
+
+  useEffect(() => {
+    if (initialService) {
+      setServiceInterest(initialService);
+    }
+  }, [initialService, isOpen]);
 
   // Step 3: Operational Bottlenecks & Stack
   const [primaryBottleneck, setPrimaryBottleneck] = useState('AI Implementation & Autonomous Workflows');
