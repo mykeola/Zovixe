@@ -15,11 +15,11 @@ function resolveApiBaseUrl(): string {
   }
   if (typeof window !== 'undefined') {
     const host = window.location.hostname;
-    if (host.includes('oafn.bio') || host.includes('zovixe')) {
+    if (host.includes('oafn.bio') || host.includes('zovixe') || host.includes('localhost') || host.includes('127.0.0.1')) {
       return 'https://studio.oafn.bio/api/v1';
     }
   }
-  return 'http://localhost:8000/api/v1';
+  return 'https://studio.oafn.bio/api/v1';
 }
 
 const API_BASE_URL = resolveApiBaseUrl();
@@ -115,7 +115,7 @@ class ApiClient {
 
       return data;
     } catch (error) {
-      console.error('API Client Network Error:', error);
+      console.warn('API Client Network Notice (using local fallback data):', error);
       return {
         success: false,
         message: error instanceof Error ? error.message : 'A network connection error occurred.',

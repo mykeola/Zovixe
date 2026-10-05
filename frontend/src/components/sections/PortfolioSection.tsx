@@ -29,15 +29,23 @@ export const PortfolioSection: React.FC = () => {
       setIsTransitioning(true);
       try {
         const response = await apiClient.getProjects(activeCategory);
-        if (isSubscribed && response.success && response.data && response.data.length > 0) {
+        if (isSubscribed && response && response.success && Array.isArray(response.data) && response.data.length > 0) {
           setProjects(response.data);
+          return;
         }
-      } catch (err) {
-        console.warn('Using local fallback portfolio data:', err);
+      } catch {
+        // Silently fall back to bundled static data
       } finally {
         if (isSubscribed) {
           setIsTransitioning(false);
         }
+      }
+
+      if (isSubscribed) {
+        const matched = siteData.fallbackProjects.filter(
+          (p) => p.category === activeCategory
+        );
+        setProjects(matched.length > 0 ? matched : siteData.fallbackProjects);
       }
     }
 
