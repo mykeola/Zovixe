@@ -90,8 +90,8 @@ export const WhyFdeComparisonSection: React.FC = () => {
           <motion.h2
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
+            viewport={{ once: true, margin: '-60px' }}
+            transition={{ duration: 0.6, ease: 'easeOut' }}
             className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-[#0A0A0A]"
           >
             Why FDE Team?
@@ -99,8 +99,8 @@ export const WhyFdeComparisonSection: React.FC = () => {
           <motion.p
             initial={{ opacity: 0, y: 15 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.15 }}
+            viewport={{ once: true, margin: '-60px' }}
+            transition={{ duration: 0.6, delay: 0.1, ease: 'easeOut' }}
             className="mt-3 text-base sm:text-lg text-neutral-600"
           >
             Compare us to traditional outsourcing and in-house hiring.
@@ -109,10 +109,10 @@ export const WhyFdeComparisonSection: React.FC = () => {
 
         {/* Comparison Table */}
         <motion.div
-          initial={{ opacity: 0, y: 25 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7 }}
+          viewport={{ once: true, margin: '-60px' }}
+          transition={{ duration: 0.6, delay: 0.15, ease: 'easeOut' }}
           className="overflow-x-auto rounded-2xl border border-neutral-200/80 shadow-sm bg-white"
         >
           <table className="w-full text-left border-collapse min-w-[620px]">

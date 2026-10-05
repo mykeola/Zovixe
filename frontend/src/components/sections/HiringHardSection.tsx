@@ -33,8 +33,8 @@ export const HiringHardSection: React.FC<HiringHardSectionProps> = ({ onBookCall
           <motion.h2
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
+            viewport={{ once: true, margin: '-60px' }}
+            transition={{ duration: 0.6, ease: 'easeOut' }}
             className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-[#0A0A0A] leading-tight"
           >
             Hiring Engineers is Hard. We Make It{' '}
@@ -43,8 +43,8 @@ export const HiringHardSection: React.FC<HiringHardSectionProps> = ({ onBookCall
           <motion.p
             initial={{ opacity: 0, y: 15 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.15 }}
+            viewport={{ once: true, margin: '-60px' }}
+            transition={{ duration: 0.6, delay: 0.1, ease: 'easeOut' }}
             className="mt-4 text-base sm:text-lg text-neutral-600 leading-relaxed"
           >
             Every company needs great developers. We build and deploy FDE teams so you can focus
@@ -56,10 +56,10 @@ export const HiringHardSection: React.FC<HiringHardSectionProps> = ({ onBookCall
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
           {/* Card 1: Traditional Hiring (Pain Points) */}
           <motion.div
-            initial={{ opacity: 0, y: 25 }}
+            initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.1 }}
+            viewport={{ once: true, margin: '-60px' }}
+            transition={{ duration: 0.6, delay: 0.1, ease: 'easeOut' }}
             className="relative bg-white rounded-3xl p-8 sm:p-10 border border-red-200/80 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow"
           >
             {/* Soft subtle red indicator line at top */}
@@ -92,10 +92,10 @@ export const HiringHardSection: React.FC<HiringHardSectionProps> = ({ onBookCall
 
           {/* Card 2: FDE Teams (Zovixe Advantage - Brand Yellow) */}
           <motion.div
-            initial={{ opacity: 0, y: 25 }}
+            initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.2 }}
+            viewport={{ once: true, margin: '-60px' }}
+            transition={{ duration: 0.6, delay: 0.2, ease: 'easeOut' }}
             className="relative bg-white rounded-3xl p-8 sm:p-10 border border-[#F5C518]/60 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow ring-1 ring-[#F5C518]/30"
           >
             {/* Brand Yellow indicator line at top */}

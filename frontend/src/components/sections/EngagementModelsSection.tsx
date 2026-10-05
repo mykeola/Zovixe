@@ -20,11 +20,6 @@ export const EngagementModelsSection: React.FC<EngagementModelsSectionProps> = (
         'Full-stack developers embedded in your workflow. They work like your in-house team, just remote.',
       icon: Code,
       isPopular: false,
-      accent: 'red',
-      iconBox: 'bg-red-500/15 border-red-500/30 text-red-400',
-      tagColor: 'text-red-400',
-      dotColor: 'bg-red-400',
-      btnHover: 'hover:border-red-400 hover:text-red-300',
       features: [
         'Hand-picked engineers',
         'Your tech stack, your tools',
@@ -40,11 +35,6 @@ export const EngagementModelsSection: React.FC<EngagementModelsSectionProps> = (
         'Spin up a team for a specific project or feature. We scope, build, and deliver.',
       icon: Layers,
       isPopular: true,
-      accent: 'yellow',
-      iconBox: 'bg-[#F5C518]/20 border-[#F5C518]/50 text-[#F5C518]',
-      tagColor: 'text-[#F5C518]',
-      dotColor: 'bg-[#F5C518]',
-      btnHover: '',
       features: [
         'Fixed scope & timeline',
         'End-to-end delivery',
@@ -60,11 +50,6 @@ export const EngagementModelsSection: React.FC<EngagementModelsSectionProps> = (
         'Already built an AI product? Our FDEs help you implement and deploy it to your enterprise customers.',
       icon: Rocket,
       isPopular: false,
-      accent: 'yellow',
-      iconBox: 'bg-[#F5C518]/15 border-[#F5C518]/30 text-[#F5C518]',
-      tagColor: 'text-[#F5C518]',
-      dotColor: 'bg-[#F5C518]',
-      btnHover: 'hover:border-[#F5C518] hover:text-[#F5C518]',
       features: [
         'Customer implementation',
         'Enterprise deployment',
@@ -75,29 +60,25 @@ export const EngagementModelsSection: React.FC<EngagementModelsSectionProps> = (
   ];
 
   return (
-    <section className="py-24 sm:py-32 px-4 sm:px-6 lg:px-12 bg-[#0A0A0A] text-white relative overflow-hidden border-t border-neutral-900">
-      {/* Ambient background glows: yellow & red */}
-      <div className="absolute top-1/4 left-1/3 -translate-x-1/2 w-[500px] h-[300px] bg-[#F5C518]/10 blur-[130px] rounded-full pointer-events-none" />
-      <div className="absolute bottom-1/4 right-1/3 translate-x-1/2 w-[400px] h-[300px] bg-red-600/10 blur-[130px] rounded-full pointer-events-none" />
-
+    <section className="py-20 sm:py-28 px-4 sm:px-6 lg:px-12 bg-[#FAFAF8] relative overflow-hidden border-t border-neutral-200/70">
       <div className="max-w-6xl mx-auto relative z-10">
         {/* Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16 sm:mb-20">
+        <div className="text-center max-w-3xl mx-auto mb-14 sm:mb-16">
           <motion.h2
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white leading-tight"
+            viewport={{ once: true, margin: '-60px' }}
+            transition={{ duration: 0.6, ease: 'easeOut' }}
+            className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-[#0A0A0A] leading-tight"
           >
             <span className="text-[#F5C518] italic font-serif">Flexible</span> Engagement Models
           </motion.h2>
           <motion.p
             initial={{ opacity: 0, y: 15 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.15 }}
-            className="mt-4 text-base sm:text-lg text-neutral-400"
+            viewport={{ once: true, margin: '-60px' }}
+            transition={{ duration: 0.6, delay: 0.1, ease: 'easeOut' }}
+            className="mt-4 text-base sm:text-lg text-neutral-600 leading-relaxed"
           >
             Whether you need a full team or a project pod, we adapt to your needs.
           </motion.p>
@@ -110,11 +91,11 @@ export const EngagementModelsSection: React.FC<EngagementModelsSectionProps> = (
             return (
               <motion.div
                 key={item.id}
-                initial={{ opacity: 0, y: 30 }}
+                initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6, delay: index * 0.15 }}
-                className={`relative bg-[#141414] rounded-3xl p-8 sm:p-9 border ${
+                viewport={{ once: true, margin: '-60px' }}
+                transition={{ duration: 0.6, delay: index * 0.1, ease: 'easeOut' }}
+                className={`relative bg-[#111111] text-white rounded-3xl p-8 sm:p-9 border ${
                   item.isPopular
                     ? 'border-[#F5C518] ring-1 ring-[#F5C518]/30 shadow-2xl'
                     : 'border-white/10 hover:border-white/20'
@@ -129,14 +110,12 @@ export const EngagementModelsSection: React.FC<EngagementModelsSectionProps> = (
 
                 <div>
                   {/* Icon */}
-                  <div className={`w-12 h-12 rounded-2xl border flex items-center justify-center mb-6 ${item.iconBox}`}>
+                  <div className="w-12 h-12 rounded-2xl bg-[#F5C518]/15 border border-[#F5C518]/30 text-[#F5C518] flex items-center justify-center mb-6">
                     <Icon className="w-6 h-6 stroke-[2]" />
                   </div>
 
                   {/* Super-title */}
-                  <span
-                    className={`block text-xs font-bold tracking-wider uppercase mb-1.5 ${item.tagColor}`}
-                  >
+                  <span className="block text-xs font-bold tracking-wider uppercase mb-1.5 text-[#F5C518]">
                     {item.superTitle}
                   </span>
 
@@ -154,7 +133,7 @@ export const EngagementModelsSection: React.FC<EngagementModelsSectionProps> = (
                   <ul className="space-y-3.5 mb-8">
                     {item.features.map((feat, fIdx) => (
                       <li key={fIdx} className="flex items-center gap-3 text-xs sm:text-sm text-neutral-300">
-                        <span className={`w-1.5 h-1.5 rounded-full ${item.dotColor} flex-shrink-0`} />
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#F5C518] flex-shrink-0" />
                         <span>{feat}</span>
                       </li>
                     ))}
@@ -168,7 +147,7 @@ export const EngagementModelsSection: React.FC<EngagementModelsSectionProps> = (
                   className={`w-full py-3 px-5 rounded-full text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
                     item.isPopular
                       ? 'bg-[#F5C518] text-black hover:bg-[#E5B70E] shadow-lg shadow-[#F5C518]/20'
-                      : `bg-white/5 border border-white/15 text-white hover:bg-white/10 ${item.btnHover}`
+                      : 'bg-white/5 border border-white/15 text-white hover:bg-white/10 hover:border-[#F5C518] hover:text-[#F5C518]'
                   }`}
                 >
                   <span>Learn more</span>
