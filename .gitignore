@@ -1,6 +1,12 @@
 node_modules/
 vendor/
 .env
+.env.*
+!.env.example
+!.env.production.example
 .DS_Store
 .phpunit.result.cache
 *.log
+*.zip
+frontend/.next/
+frontend/out/

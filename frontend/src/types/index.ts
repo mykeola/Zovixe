@@ -66,6 +66,19 @@ export interface BlogPost {
   updated_at: string;
 }
 
+export interface LeadActivity {
+  id: number;
+  lead_id: number;
+  activity_type: string;
+  title: string;
+  description?: string | null;
+  page_url?: string | null;
+  referrer_url?: string | null;
+  source?: string | null;
+  metadata?: Record<string, unknown> | null;
+  created_at: string;
+}
+
 export interface Lead {
   id: number;
   name: string;
@@ -84,6 +97,14 @@ export interface Lead {
   target_roi?: string | null;
   qualification_step?: number;
   is_completed?: boolean;
+  source?: string | null;
+  medium?: string | null;
+  campaign?: string | null;
+  referrer_url?: string | null;
+  landing_page?: string | null;
+  conversion_point?: string | null;
+  initial_action?: string | null;
+  activities?: LeadActivity[];
   message: string | null;
   outreach_notes: string | null;
   contact_channel: 'email' | 'phone' | 'linkedin' | 'whatsapp' | 'in_person' | null;
@@ -112,6 +133,13 @@ export interface LeadFormInput {
   outreach_notes?: string;
   contact_channel?: string;
   status?: string;
+  source?: string;
+  medium?: string;
+  campaign?: string;
+  referrer_url?: string;
+  landing_page?: string;
+  conversion_point?: string;
+  initial_action?: string;
 }
 
 export interface LeadQualificationInput {
@@ -128,6 +156,9 @@ export interface LeadQualificationInput {
   message?: string;
   qualification_step?: number;
   is_completed?: boolean;
+  source?: string;
+  referrer_url?: string;
+  landing_page?: string;
 }
 
 export interface ApiResponse<T> {

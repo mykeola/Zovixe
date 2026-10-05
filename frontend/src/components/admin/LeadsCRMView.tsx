@@ -28,6 +28,14 @@ import {
   FileText,
   ChevronRight,
   Eye,
+  Globe,
+  Compass,
+  Gift,
+  History,
+  MapPin,
+  Activity,
+  Download,
+  ArrowUpRight,
 } from 'lucide-react';
 
 export function LeadsCRMView() {
@@ -36,6 +44,7 @@ export function LeadsCRMView() {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [search, setSearch] = useState<string>('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [sourceFilter, setSourceFilter] = useState<string>('all');
 
   // Modals & Drawers
   const [selectedLeadDetails, setSelectedLeadDetails] = useState<Lead | null>(null);
@@ -62,6 +71,10 @@ export function LeadsCRMView() {
     target_roi: '',
     message: '',
     status: 'new',
+    source: 'direct',
+    landing_page: '/',
+    conversion_point: 'admin_manual',
+    initial_action: 'Manual Consultation Record',
   });
   const [isCreatingLead, setIsCreatingLead] = useState<boolean>(false);
 
@@ -71,6 +84,7 @@ export function LeadsCRMView() {
       const res = await apiClient.getAdminLeads({
         status: statusFilter,
         search,
+        source: sourceFilter,
       });
       if (res.success && res.data) {
         setLeads(res.data);
@@ -80,7 +94,7 @@ export function LeadsCRMView() {
     } finally {
       setIsLoading(false);
     }
-  }, [statusFilter, search]);
+  }, [statusFilter, search, sourceFilter]);
 
   useEffect(() => {
     let active = true;
@@ -98,10 +112,9 @@ export function LeadsCRMView() {
     try {
       const res = await apiClient.logLeadOutreach(outreachModalLead.id, {
         channel: outreachChannel,
-        notes: outreachNotes,
+        notes: outreachNotes.trim(),
         status: outreachStatus,
       });
-
       if (res.success && res.data) {
         setLeads((prev) =>
           prev.map((l) => (l.id === outreachModalLead.id ? res.data! : l))
@@ -111,23 +124,42 @@ export function LeadsCRMView() {
         }
         setOutreachModalLead(null);
         setOutreachNotes('');
-      } else {
-        alert(res.message || 'Failed to log outreach.');
       }
     } catch (err) {
-      alert('Error connecting to CRM service.');
+      console.error('Failed to log outreach:', err);
     } finally {
       setIsSubmittingOutreach(false);
     }
   };
 
-  const handleCreateLead = async (e: React.FormEvent) => {
+  const handleCreateSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!createForm.name || !createForm.email) return;
+    if (!createForm.name.trim() || !createForm.email.trim()) return;
 
     setIsCreatingLead(true);
     try {
-      const res = await apiClient.createAdminLead(createForm);
+      const res = await apiClient.createAdminLead({
+        name: createForm.name.trim(),
+        email: createForm.email.trim(),
+        phone: createForm.phone.trim() || undefined,
+        company: createForm.company.trim() || undefined,
+        website: createForm.website.trim() || undefined,
+        business_model: createForm.business_model,
+        team_size: createForm.team_size,
+        revenue_range: createForm.revenue_range,
+        service_interest: createForm.service_interest,
+        primary_bottleneck: createForm.primary_bottleneck.trim() || undefined,
+        budget_range: createForm.budget_range,
+        timeline: createForm.timeline,
+        target_roi: createForm.target_roi.trim() || undefined,
+        message: createForm.message.trim() || undefined,
+        status: createForm.status,
+        source: createForm.source,
+        landing_page: createForm.landing_page,
+        conversion_point: createForm.conversion_point,
+        initial_action: createForm.initial_action,
+      });
+
       if (res.success && res.data) {
         setLeads((prev) => [res.data!, ...prev]);
         setIsCreateModalOpen(false);
@@ -147,54 +179,40 @@ export function LeadsCRMView() {
           target_roi: '',
           message: '',
           status: 'new',
+          source: 'direct',
+          landing_page: '/',
+          conversion_point: 'admin_manual',
+          initial_action: 'Manual Consultation Record',
         });
-      } else {
-        alert(res.message || 'Failed to record lead.');
       }
     } catch (err) {
-      alert('Network failure recording lead.');
+      console.error('Failed to create lead:', err);
     } finally {
       setIsCreatingLead(false);
     }
   };
 
-  const handleDeleteLead = async (lead: Lead) => {
-    if (!window.confirm(`Delete consultation lead for "${lead.name}"?`)) return;
-
+  const handleDeleteLead = async (leadId: number) => {
+    if (!confirm('Are you sure you want to delete this lead? This will also remove all tracked journey touchpoints.')) return;
     try {
-      const res = await apiClient.deleteAdminLead(lead.id);
+      const res = await apiClient.deleteLead(leadId);
       if (res.success) {
-        setLeads((prev) => prev.filter((l) => l.id !== lead.id));
-        if (selectedLeadDetails?.id === lead.id) {
-          setSelectedLeadDetails(null);
-        }
-      } else {
-        alert(res.message || 'Failed to delete lead.');
+        setLeads((prev) => prev.filter((l) => l.id !== leadId));
+        if (selectedLeadDetails?.id === leadId) setSelectedLeadDetails(null);
       }
     } catch (err) {
-      alert('Network error deleting lead.');
+      console.error('Failed to delete lead:', err);
     }
   };
 
-  // Pre-load recovery email templates for Personal Assistant
   const applyRecoveryTemplate = (lead: Lead) => {
     setOutreachChannel('email');
     if (!lead.is_completed || lead.status === 'partial') {
-      const stepName =
-        lead.qualification_step === 1
-          ? 'Step 1 (Contact Captured)'
-          : lead.qualification_step === 2
-          ? 'Step 2 (Company & Scale)'
-          : lead.qualification_step === 3
-          ? 'Step 3 (Operational Bottlenecks)'
-          : 'Funnel Incomplete';
-
       setOutreachNotes(
         `Hi ${lead.name},\n\n` +
-        `Thank you for starting our systems architecture questionnaire for ${lead.company || 'your brand'}.\n\n` +
-        `We noticed you paused around ${stepName}. As a consultancy studio, we understand scaling priorities can shift during the day. ` +
-        `We'd love to help you complete your assessment or simply jump on a brief 15-minute alignment call to address your growth priorities.\n\n` +
-        `Would later this week work for a brief intro?\n\n` +
+        `I noticed you started requesting a systems & architecture audit for ${lead.company || 'your platform'}, but didn't get to finish the questionnaire.\n\n` +
+        `We'd love to help you diagnose any performance or scaling bottlenecks. Would you like to finish where you left off, or would it be easier to jump directly on a quick 15-minute introductory call?\n\n` +
+        `Here is a direct calendar link to pick a time that works best for you: https://zovixe.com/schedule\n\n` +
         `Best regards,\nPersonal Assistant / Lead Strategy\nZovixe Digital Studio`
       );
       setOutreachStatus('contacted');
@@ -225,7 +243,7 @@ export function LeadsCRMView() {
     switch (lead.status) {
       case 'new':
         return (
-          <span className="inline-flex items-center gap-1 text-[11px] px-2.5 py-0.5 rounded-full bg-blue-500/15 text-blue-400 border border-blue-500/30">
+          <span className="inline-flex items-center gap-1 text-[11px] px-2.5 py-0.5 rounded-full bg-blue-500/15 text-blue-400 border border-blue-500/30 font-semibold">
             NEW INQUIRY
           </span>
         );
@@ -237,7 +255,7 @@ export function LeadsCRMView() {
         );
       case 'in_progress':
         return (
-          <span className="inline-flex items-center gap-1 text-[11px] px-2.5 py-0.5 rounded-full bg-purple-500/15 text-purple-300 border border-purple-500/30">
+          <span className="inline-flex items-center gap-1 text-[11px] px-2.5 py-0.5 rounded-full bg-purple-500/15 text-purple-300 border border-purple-500/30 font-semibold">
             IN PROGRESS
           </span>
         );
@@ -269,19 +287,77 @@ export function LeadsCRMView() {
     }
   };
 
+  const getSourceBadge = (source?: string | null, medium?: string | null) => {
+    const s = source?.toLowerCase() || 'direct';
+
+    if (s.includes('google')) {
+      return (
+        <span className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30 font-medium">
+          <Globe className="w-2.5 h-2.5 text-blue-400" />
+          Google SERP {medium === 'organic' ? '(Organic)' : ''}
+        </span>
+      );
+    }
+    if (s.includes('linkedin')) {
+      return (
+        <span className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 font-medium">
+          <Compass className="w-2.5 h-2.5 text-sky-400" />
+          LinkedIn {medium ? `(${medium})` : ''}
+        </span>
+      );
+    }
+    if (s.includes('twitter') || s.includes('x')) {
+      return (
+        <span className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded-full bg-neutral-500/15 text-neutral-200 border border-neutral-500/30 font-medium">
+          Twitter / X
+        </span>
+      );
+    }
+    if (s === 'direct') {
+      return (
+        <span className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded-full bg-neutral-800 text-neutral-400 border border-neutral-700">
+          Direct Traffic
+        </span>
+      );
+    }
+    return (
+      <span className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#F5C518]/10 text-[#F5C518] border border-[#F5C518]/30">
+        <Globe className="w-2.5 h-2.5 text-[#F5C518]" />
+        {source}
+      </span>
+    );
+  };
+
+  const getActivityIcon = (activityType: string) => {
+    switch (activityType) {
+      case 'freebie_download':
+        return <Gift className="w-3.5 h-3.5 text-cyan-400" />;
+      case 'lead_capture_step_1':
+        return <UserCheck className="w-3.5 h-3.5 text-amber-400" />;
+      case 'qualification_completed':
+        return <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />;
+      case 'outreach_logged':
+        return <MessageSquare className="w-3.5 h-3.5 text-purple-400" />;
+      case 'qualification_revisit':
+        return <RefreshCw className="w-3.5 h-3.5 text-sky-400" />;
+      default:
+        return <Activity className="w-3.5 h-3.5 text-[#F5C518]" />;
+    }
+  };
+
   return (
     <div className="space-y-6 font-sans">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight flex items-center gap-2">
-            Leads CRM & Outreach
+            Leads CRM & Provenance
             <span className="text-xs font-mono px-3 py-1 rounded-full bg-[#1F1F1F] text-[#F5C518] border border-[#2E2E2E]">
-              {leads.length} Active Leads
+              {leads.length} Tracked Leads
             </span>
           </h1>
           <p className="text-sm text-neutral-400 mt-1">
-            Personal Assistant lead pipeline: track multi-step qualification, recover drop-offs, and log multi-channel outreach.
+            Personal Assistant & Consulting Pipeline: track lead source origin, entry pages, gated freebie downloads, and complete multi-step journey history.
           </p>
         </div>
 
@@ -301,29 +377,47 @@ export function LeadsCRMView() {
           <Search className="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
-            placeholder="Search leads by name, email, company, bottleneck..."
+            placeholder="Search leads by name, email, company, source..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#0A0A0A] border border-[#2A2A2A] text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-[#F5C518]"
           />
         </div>
 
-        <div className="flex items-center gap-2 w-full sm:w-auto">
-          <span className="text-xs text-neutral-400 font-medium">Pipeline Stage:</span>
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-1.5 rounded-xl bg-[#0A0A0A] border border-[#2A2A2A] text-xs text-white focus:outline-none focus:border-[#F5C518]"
-          >
-            <option value="all">All Pipeline Stages</option>
-            <option value="partial">⚠️ Partial Drop-offs (Incomplete)</option>
-            <option value="qualified">✓ Fully Qualified Applications</option>
-            <option value="new">New Inquiries</option>
-            <option value="contacted">Contacted</option>
-            <option value="in_progress">In Progress</option>
-            <option value="closed_won">Closed / Won</option>
-            <option value="closed_lost">Closed / Lost</option>
-          </select>
+        <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+          {/* Status filter */}
+          <div className="flex items-center gap-1.5">
+            <span className="text-[11px] text-neutral-400 font-medium">Stage:</span>
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="px-3 py-1.5 rounded-xl bg-[#0A0A0A] border border-[#2A2A2A] text-xs text-white focus:outline-none focus:border-[#F5C518]"
+            >
+              <option value="all">All Stages</option>
+              <option value="partial">⚠️ Partial Drop-offs</option>
+              <option value="qualified">✓ Fully Qualified</option>
+              <option value="new">New Inquiries</option>
+              <option value="contacted">Contacted</option>
+              <option value="in_progress">In Progress</option>
+              <option value="closed_won">Closed / Won</option>
+              <option value="closed_lost">Closed / Lost</option>
+            </select>
+          </div>
+
+          {/* Traffic Source filter */}
+          <div className="flex items-center gap-1.5">
+            <span className="text-[11px] text-neutral-400 font-medium">Origin:</span>
+            <select
+              value={sourceFilter}
+              onChange={(e) => setSourceFilter(e.target.value)}
+              className="px-3 py-1.5 rounded-xl bg-[#0A0A0A] border border-[#2A2A2A] text-xs text-white focus:outline-none focus:border-[#F5C518]"
+            >
+              <option value="all">All Origins</option>
+              <option value="google_serp">Google SERP</option>
+              <option value="linkedin">LinkedIn</option>
+              <option value="direct">Direct Traffic</option>
+            </select>
+          </div>
 
           <button
             type="button"
@@ -341,14 +435,14 @@ export function LeadsCRMView() {
         {isLoading ? (
           <div className="p-16 text-center text-neutral-400">
             <div className="w-8 h-8 border-2 border-neutral-700 border-t-[#F5C518] rounded-full animate-spin mx-auto mb-3" />
-            <p className="text-xs font-mono uppercase tracking-wider">Accessing lead pipeline...</p>
+            <p className="text-xs font-mono uppercase tracking-wider">Accessing lead pipeline & journeys...</p>
           </div>
         ) : leads.length === 0 ? (
           <div className="p-16 text-center">
             <UserCheck className="w-8 h-8 text-[#F5C518] mx-auto mb-3" />
-            <p className="text-white font-bold">No leads in this stage</p>
+            <p className="text-white font-bold">No leads found</p>
             <p className="text-xs text-neutral-500 mt-1">
-              Multi-step inquiries started on the website automatically sync here even if abandoned.
+              Visitors downloading blog freebies or initiating qualification funnels will be tracked and displayed here.
             </p>
           </div>
         ) : (
@@ -357,10 +451,10 @@ export function LeadsCRMView() {
               <thead>
                 <tr className="border-b border-[#222222] bg-[#0E0E0E] text-[11px] font-bold text-neutral-400 uppercase tracking-wider">
                   <th className="py-3.5 px-5">Contact Details</th>
+                  <th className="py-3.5 px-4">Traffic Origin & Action</th>
                   <th className="py-3.5 px-4">Company & Bottleneck</th>
-                  <th className="py-3.5 px-4">Funnel Stage</th>
+                  <th className="py-3.5 px-4">Stage</th>
                   <th className="py-3.5 px-4">Budget & Timeline</th>
-                  <th className="py-3.5 px-4">Last Outreach</th>
                   <th className="py-3.5 px-5 text-right">Actions</th>
                 </tr>
               </thead>
@@ -390,6 +484,28 @@ export function LeadsCRMView() {
                             </span>
                           )}
                         </div>
+                      </div>
+                    </td>
+
+                    {/* Origin & Provenance */}
+                    <td className="py-4 px-4">
+                      <div className="space-y-1 max-w-[220px]">
+                        <div>{getSourceBadge(lead.source, lead.medium)}</div>
+                        <p className="text-[11px] text-neutral-300 font-medium truncate" title={lead.initial_action || lead.service_interest || 'Inquiry'}>
+                          {lead.initial_action || lead.service_interest || 'Systems Audit'}
+                        </p>
+                        {lead.landing_page && (
+                          <div className="flex items-center gap-1 text-[10px] text-neutral-500 font-mono truncate" title={lead.landing_page}>
+                            <MapPin className="w-2.5 h-2.5 text-neutral-500 flex-shrink-0" />
+                            <span>{lead.landing_page}</span>
+                          </div>
+                        )}
+                        {lead.activities && lead.activities.length > 0 && (
+                          <span className="inline-flex items-center gap-1 text-[9px] font-mono text-cyan-400 bg-cyan-950/40 border border-cyan-800/40 px-1.5 py-0.5 rounded">
+                            <History className="w-2.5 h-2.5" />
+                            {lead.activities.length} {lead.activities.length === 1 ? 'event' : 'events'} logged
+                          </span>
+                        )}
                       </div>
                     </td>
 
@@ -439,68 +555,42 @@ export function LeadsCRMView() {
 
                     {/* Budget & Timeline */}
                     <td className="py-4 px-4">
-                      {lead.budget_range ? (
-                        <div>
-                          <p className="font-semibold text-white">{lead.budget_range}</p>
-                          <p className="text-[10px] text-neutral-400 flex items-center gap-1 mt-0.5">
-                            <Clock className="w-2.5 h-2.5 text-[#F5C518]" />
-                            {lead.timeline || 'Flexible'}
-                          </p>
-                        </div>
-                      ) : (
-                        <span className="text-neutral-500 text-[11px] italic">Not reached yet</span>
-                      )}
-                    </td>
-
-                    {/* Last Outreach */}
-                    <td className="py-4 px-4 text-neutral-400">
-                      {lead.last_contacted_at ? (
-                        <div>
-                          <p className="text-white font-mono font-medium">
-                            {new Date(lead.last_contacted_at).toLocaleDateString()}
-                          </p>
-                          <p className="text-[10px] text-neutral-500 uppercase tracking-wider">
-                            {lead.contact_channel || 'Outreach'}
-                          </p>
-                        </div>
-                      ) : (
-                        <span className="text-neutral-500 italic">No outreach logged</span>
-                      )}
+                      <div className="text-[11px] text-neutral-300">
+                        <p className="font-semibold text-white">{lead.budget_range || 'Flexible Scope'}</p>
+                        <p className="text-neutral-500 mt-0.5 flex items-center gap-1">
+                          <Clock className="w-3 h-3 text-neutral-500" />
+                          {lead.timeline || 'Unspecified'}
+                        </p>
+                      </div>
                     </td>
 
                     {/* Actions */}
                     <td className="py-4 px-5 text-right">
-                      <div className="flex items-center justify-end gap-2">
-                        {/* Quick Reach Out Button */}
+                      <div className="flex items-center justify-end gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedLeadDetails(lead)}
+                          title="View Complete Lead Dossier & Journey"
+                          className="p-2 rounded-xl text-neutral-400 hover:text-[#F5C518] hover:bg-[#202020] transition-colors cursor-pointer"
+                        >
+                          <Eye className="w-4 h-4" />
+                        </button>
                         <button
                           type="button"
                           onClick={() => {
                             setOutreachModalLead(lead);
                             applyRecoveryTemplate(lead);
                           }}
-                          title="Reach Out / Log Contact"
-                          className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-[#F5C518] hover:bg-[#E5B70E] text-black text-xs font-bold shadow-sm transition-all cursor-pointer"
+                          title="Send Outreach Email / Log Call"
+                          className="p-2 rounded-xl text-[#F5C518] hover:bg-[#F5C518]/10 transition-colors cursor-pointer"
                         >
-                          <Send className="w-3 h-3" />
-                          <span>Reach Out</span>
+                          <Send className="w-4 h-4" />
                         </button>
-
-                        {/* View Full Profile */}
                         <button
                           type="button"
-                          onClick={() => setSelectedLeadDetails(lead)}
-                          title="View Qualification Brief"
-                          className="p-1.5 rounded-xl text-neutral-400 hover:text-white hover:bg-[#252525] transition-colors cursor-pointer"
-                        >
-                          <Eye className="w-4 h-4" />
-                        </button>
-
-                        {/* Delete Lead */}
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteLead(lead)}
+                          onClick={() => handleDeleteLead(lead.id)}
                           title="Delete Lead"
-                          className="p-1.5 rounded-xl text-neutral-400 hover:text-red-400 hover:bg-[#252525] transition-colors cursor-pointer"
+                          className="p-2 rounded-xl text-neutral-500 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -514,12 +604,10 @@ export function LeadsCRMView() {
         )}
       </div>
 
-      {/* ========================================================
-          LEAD QUALIFICATION DOSSIER DRAWER / MODAL
-         ======================================================== */}
+      {/* LEAD DOSSIER & ACTIVITY JOURNEY DRAWER */}
       {selectedLeadDetails && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="w-full max-w-2xl bg-[#141414] border border-[#222222] rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+          <div className="w-full max-w-3xl bg-[#141414] border border-[#222222] rounded-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
             {/* Header */}
             <div className="p-6 border-b border-[#222222] flex items-center justify-between bg-[#0E0E0E]">
               <div>
@@ -545,7 +633,7 @@ export function LeadsCRMView() {
               <button
                 type="button"
                 onClick={() => setSelectedLeadDetails(null)}
-                className="text-neutral-400 hover:text-white text-lg cursor-pointer"
+                className="text-neutral-400 hover:text-white text-lg p-2 rounded-full hover:bg-[#202020] transition-colors cursor-pointer"
               >
                 ✕
               </button>
@@ -560,13 +648,121 @@ export function LeadsCRMView() {
                   <div>
                     <p className="font-bold">Partial Funnel Abandonment Detected</p>
                     <p className="text-[11px] text-amber-200/80 mt-0.5">
-                      This visitor started the consultation funnel and successfully submitted Step 1 contact information, but dropped off at Step {selectedLeadDetails.qualification_step || 1}. Use the pre-built email template to invite them to finish or schedule directly.
+                      This visitor started the consultation funnel and successfully submitted Step 1 contact information, but dropped off at Step {selectedLeadDetails.qualification_step || 1}. Use the 1-click recovery email to re-engage them.
                     </p>
                   </div>
                 </div>
               )}
 
-              {/* 1. Company & Scale */}
+              {/* 1. TRAFFIC ORIGIN & PROVENANCE CARD */}
+              <div className="space-y-2">
+                <h4 className="text-[11px] font-bold text-neutral-400 uppercase tracking-wider flex items-center gap-1.5">
+                  <Compass className="w-3.5 h-3.5 text-[#F5C518]" />
+                  Attribution & Origin Provenance
+                </h4>
+                <div className="bg-[#0A0A0A] p-4 rounded-2xl border border-[#222222] space-y-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                      <span className="text-[10px] text-neutral-500 uppercase">Traffic Source</span>
+                      <div className="mt-1">{getSourceBadge(selectedLeadDetails.source, selectedLeadDetails.medium)}</div>
+                    </div>
+                    <div>
+                      <span className="text-[10px] text-neutral-500 uppercase">Medium & Campaign</span>
+                      <p className="font-mono text-white mt-1">
+                        {selectedLeadDetails.medium || 'None'} {selectedLeadDetails.campaign ? `(${selectedLeadDetails.campaign})` : ''}
+                      </p>
+                    </div>
+                    <div>
+                      <span className="text-[10px] text-neutral-500 uppercase">Conversion Touchpoint</span>
+                      <p className="font-mono text-cyan-400 mt-1">
+                        {selectedLeadDetails.conversion_point || 'consultancy_qualification_modal'}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#1C1C1C]">
+                    <div>
+                      <span className="text-[10px] text-neutral-500 uppercase">Entry Landing Page</span>
+                      <p className="font-mono text-neutral-300 mt-0.5 break-all">
+                        {selectedLeadDetails.landing_page || '/'}
+                      </p>
+                    </div>
+                    <div>
+                      <span className="text-[10px] text-neutral-500 uppercase">First Conversion Action</span>
+                      <p className="text-white font-medium mt-0.5">
+                        {selectedLeadDetails.initial_action || 'Submitted systems audit inquiry'}
+                      </p>
+                    </div>
+                  </div>
+
+                  {selectedLeadDetails.referrer_url && (
+                    <div className="pt-2 border-t border-[#1C1C1C]">
+                      <span className="text-[10px] text-neutral-500 uppercase block mb-0.5">Exact Referrer URL</span>
+                      <a
+                        href={selectedLeadDetails.referrer_url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-neutral-400 hover:text-[#F5C518] font-mono text-[10px] break-all flex items-center gap-1"
+                      >
+                        {selectedLeadDetails.referrer_url}
+                        <ExternalLink className="w-2.5 h-2.5 flex-shrink-0" />
+                      </a>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* 2. CHRONOLOGICAL ACTIVITY JOURNEY TIMELINE */}
+              <div className="space-y-2">
+                <h4 className="text-[11px] font-bold text-neutral-400 uppercase tracking-wider flex items-center gap-1.5">
+                  <History className="w-3.5 h-3.5 text-[#F5C518]" />
+                  Lead Journey & Activity Feed
+                </h4>
+                <div className="bg-[#0A0A0A] p-4 rounded-2xl border border-[#222222]">
+                  {selectedLeadDetails.activities && selectedLeadDetails.activities.length > 0 ? (
+                    <div className="relative pl-6 space-y-4 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-[#222222]">
+                      {selectedLeadDetails.activities.map((act) => (
+                        <div key={act.id} className="relative group">
+                          {/* Dot / Icon */}
+                          <div className="absolute -left-[27px] top-0.5 p-1 rounded-full bg-[#181818] border border-[#2E2E2E] shadow-sm">
+                            {getActivityIcon(act.activity_type)}
+                          </div>
+
+                          <div className="bg-[#121212] p-3 rounded-xl border border-[#222222] hover:border-[#333333] transition-colors">
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                              <span className="font-bold text-white text-xs">{act.title}</span>
+                              <span className="text-[10px] text-neutral-500 font-mono flex items-center gap-1">
+                                <Clock className="w-2.5 h-2.5" />
+                                {new Date(act.created_at).toLocaleString()}
+                              </span>
+                            </div>
+
+                            {act.description && (
+                              <p className="text-[11px] text-neutral-400 mt-1 leading-relaxed">
+                                {act.description}
+                              </p>
+                            )}
+
+                            {act.page_url && (
+                              <div className="flex items-center gap-1 mt-1.5 text-[10px] text-neutral-500 font-mono">
+                                <MapPin className="w-2.5 h-2.5 text-neutral-600" />
+                                <span>{act.page_url}</span>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-center py-6 text-neutral-500">
+                      <Activity className="w-5 h-5 mx-auto mb-1 text-neutral-600" />
+                      <p className="text-[11px]">No touchpoint activities recorded yet.</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* 3. Company & Scale */}
               <div className="space-y-2">
                 <h4 className="text-[11px] font-bold text-neutral-400 uppercase tracking-wider flex items-center gap-1.5">
                   <Building className="w-3.5 h-3.5 text-[#F5C518]" />
@@ -611,7 +807,7 @@ export function LeadsCRMView() {
                 </div>
               </div>
 
-              {/* 2. Systems & Bottlenecks */}
+              {/* 4. Systems & Bottlenecks */}
               <div className="space-y-2">
                 <h4 className="text-[11px] font-bold text-neutral-400 uppercase tracking-wider flex items-center gap-1.5">
                   <Layers className="w-3.5 h-3.5 text-[#F5C518]" />
@@ -656,7 +852,7 @@ export function LeadsCRMView() {
                 </div>
               </div>
 
-              {/* 3. Budget, Velocity & 90-Day ROI */}
+              {/* 5. Budget, Velocity & 90-Day ROI */}
               <div className="space-y-2">
                 <h4 className="text-[11px] font-bold text-neutral-400 uppercase tracking-wider flex items-center gap-1.5">
                   <DollarSign className="w-3.5 h-3.5 text-[#F5C518]" />
@@ -684,7 +880,7 @@ export function LeadsCRMView() {
                 </div>
               </div>
 
-              {/* 4. Outreach Activity History */}
+              {/* 6. Outreach Activity History */}
               {selectedLeadDetails.outreach_notes && (
                 <div className="space-y-2">
                   <h4 className="text-[11px] font-bold text-neutral-400 uppercase tracking-wider flex items-center gap-1.5">
@@ -709,7 +905,7 @@ export function LeadsCRMView() {
                 <button
                   type="button"
                   onClick={() => setSelectedLeadDetails(null)}
-                  className="px-4 py-2 rounded-full text-neutral-400 hover:text-white text-xs"
+                  className="px-4 py-2 rounded-full text-neutral-400 hover:text-white text-xs cursor-pointer"
                 >
                   Close
                 </button>
@@ -732,126 +928,99 @@ export function LeadsCRMView() {
         </div>
       )}
 
-      {/* ========================================================
-          LOG OUTREACH MODAL (With 1-Click Recovery Email Templates)
-         ======================================================== */}
+      {/* OUTREACH LOGGING MODAL */}
       {outreachModalLead && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="w-full max-w-lg bg-[#141414] border border-[#222222] rounded-3xl shadow-2xl overflow-hidden">
-            <div className="p-6 border-b border-[#222222] flex items-center justify-between">
+          <div className="w-full max-w-xl bg-[#141414] border border-[#222222] rounded-3xl shadow-2xl overflow-hidden flex flex-col">
+            <div className="p-6 border-b border-[#222222] bg-[#0E0E0E] flex items-center justify-between">
               <div>
                 <h3 className="text-lg font-bold text-white tracking-tight">
-                  Reach Out to {outreachModalLead.name}
+                  Log Outreach with {outreachModalLead.name}
                 </h3>
                 <p className="text-xs text-neutral-400 mt-0.5">
-                  Recipient:{' '}
-                  <span className="text-[#F5C518] font-bold">{outreachModalLead.email}</span>
+                  {outreachModalLead.email} • {outreachModalLead.company || 'Private Client'}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setOutreachModalLead(null)}
-                className="text-neutral-400 hover:text-white cursor-pointer"
+                className="text-neutral-400 hover:text-white text-lg cursor-pointer"
               >
                 ✕
               </button>
             </div>
 
-            <form onSubmit={handleOutreachSubmit} className="p-6 space-y-4 text-xs">
-              {/* Channel Selector */}
-              <div>
-                <label className="block text-[11px] font-bold text-neutral-300 uppercase tracking-wider mb-2">
-                  Outreach Channel
-                </label>
-                <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
-                  {(['email', 'phone', 'linkedin', 'whatsapp', 'in_person'] as const).map(
-                    (channel) => (
-                      <button
-                        key={channel}
-                        type="button"
-                        onClick={() => setOutreachChannel(channel)}
-                        className={`px-3 py-2 rounded-xl text-xs font-bold capitalize border transition-all ${
-                          outreachChannel === channel
-                            ? 'bg-[#F5C518] text-black border-[#F5C518] shadow-sm'
-                            : 'bg-[#0A0A0A] text-neutral-400 border-[#2A2A2A] hover:text-white hover:bg-[#1A1A1A]'
-                        }`}
-                      >
-                        {channel.replace('_', ' ')}
-                      </button>
-                    )
-                  )}
-                </div>
+            <form onSubmit={handleOutreachSubmit} className="p-6 space-y-4">
+              <div className="flex flex-wrap gap-2">
+                {(['email', 'phone', 'linkedin', 'whatsapp', 'in_person'] as const).map((ch) => (
+                  <button
+                    key={ch}
+                    type="button"
+                    onClick={() => setOutreachChannel(ch)}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold capitalize transition-all cursor-pointer ${
+                      outreachChannel === ch
+                        ? 'bg-[#F5C518] text-black shadow-md'
+                        : 'bg-[#1F1F1F] text-neutral-400 hover:text-white border border-[#2E2E2E]'
+                    }`}
+                  >
+                    {ch.replace('_', ' ')}
+                  </button>
+                ))}
               </div>
 
-              {/* Pipeline Stage update */}
               <div>
-                <label className="block text-[11px] font-bold text-neutral-300 uppercase tracking-wider mb-1.5">
-                  Update Pipeline Status
-                </label>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="text-xs font-bold text-neutral-300">Outreach Message & Notes</label>
+                  <button
+                    type="button"
+                    onClick={() => applyRecoveryTemplate(outreachModalLead)}
+                    className="text-[11px] text-[#F5C518] hover:underline flex items-center gap-1 cursor-pointer"
+                  >
+                    <Sparkles className="w-3 h-3" />
+                    Load Pre-Built Template
+                  </button>
+                </div>
+                <textarea
+                  rows={6}
+                  value={outreachNotes}
+                  onChange={(e) => setOutreachNotes(e.target.value)}
+                  placeholder="Paste email draft, call notes, or response summary..."
+                  className="w-full px-4 py-3 rounded-2xl bg-[#0A0A0A] border border-[#2A2A2A] text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-[#F5C518] leading-relaxed"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-neutral-300 block mb-1.5">Update Pipeline Status</label>
                 <select
                   value={outreachStatus}
                   onChange={(e) => setOutreachStatus(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl bg-[#0A0A0A] border border-[#2A2A2A] text-white text-xs focus:outline-none focus:border-[#F5C518]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0A0A0A] border border-[#2A2A2A] text-xs text-white focus:outline-none focus:border-[#F5C518]"
                 >
-                  <option value="contacted">Contacted (Outreach or Follow-up Sent)</option>
-                  <option value="in_progress">In Progress (Active Discovery / Call Scheduled)</option>
-                  <option value="qualified">Qualified (Scope & Budget Approved)</option>
+                  <option value="contacted">Mark as Contacted</option>
+                  <option value="in_progress">Move to In Progress (Call Scheduled)</option>
+                  <option value="qualified">Qualified Strategy Lead</option>
                   <option value="proposal_sent">Proposal Sent</option>
                   <option value="closed_won">Closed / Won</option>
                   <option value="closed_lost">Closed / Lost</option>
                 </select>
               </div>
 
-              {/* Template Quick Actions */}
-              <div className="flex items-center justify-between">
-                <label className="text-[11px] font-bold text-neutral-300 uppercase tracking-wider">
-                  Interaction Notes / Email Body *
-                </label>
-                <button
-                  type="button"
-                  onClick={() => applyRecoveryTemplate(outreachModalLead)}
-                  className="text-[11px] text-[#F5C518] hover:underline font-semibold flex items-center gap-1 cursor-pointer"
-                >
-                  <Sparkles className="w-3 h-3" />
-                  Auto-Fill Email Template
-                </button>
-              </div>
-
-              <textarea
-                rows={5}
-                required
-                placeholder="Log your email copy, phone discussion points, or next scheduled steps..."
-                value={outreachNotes}
-                onChange={(e) => setOutreachNotes(e.target.value)}
-                className="w-full p-4 rounded-2xl bg-[#0A0A0A] border border-[#2A2A2A] text-white text-xs focus:outline-none focus:border-[#F5C518] leading-relaxed font-sans"
-              />
-
-              {/* Previous Log Preview */}
-              {outreachModalLead.outreach_notes && (
-                <div className="p-3.5 rounded-2xl bg-[#0A0A0A] border border-[#222222] text-[11px]">
-                  <p className="font-bold text-[#F5C518] mb-1 uppercase tracking-wider text-[10px]">
-                    Previous Activity Log:
-                  </p>
-                  <pre className="text-neutral-400 whitespace-pre-wrap font-sans leading-relaxed line-clamp-3">
-                    {outreachModalLead.outreach_notes}
-                  </pre>
-                </div>
-              )}
-
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#1F1F1F]">
+              <div className="pt-2 flex items-center justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setOutreachModalLead(null)}
-                  className="px-4 py-2 rounded-full text-neutral-400 hover:text-white text-xs font-medium cursor-pointer"
+                  className="px-4 py-2 rounded-full text-neutral-400 hover:text-white text-xs cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  disabled={isSubmittingOutreach}
-                  className="px-6 py-2.5 rounded-full bg-[#F5C518] hover:bg-[#E5B70E] text-black font-bold text-xs shadow-md shadow-[#F5C518]/20 transition-all disabled:opacity-50 cursor-pointer"
+                  disabled={isSubmittingOutreach || !outreachNotes.trim()}
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#F5C518] hover:bg-[#E5B70E] disabled:opacity-50 text-black font-bold text-xs shadow-md transition-all cursor-pointer"
                 >
-                  {isSubmittingOutreach ? 'Saving...' : 'Record Outreach'}
+                  <Send className="w-3.5 h-3.5" />
+                  {isSubmittingOutreach ? 'Saving...' : 'Save & Log to Journey'}
                 </button>
               </div>
             </form>
@@ -859,150 +1028,138 @@ export function LeadsCRMView() {
         </div>
       )}
 
-      {/* ========================================================
-          CREATE MANUAL LEAD MODAL
-         ======================================================== */}
+      {/* CREATE LEAD MODAL */}
       {isCreateModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="w-full max-w-lg bg-[#141414] border border-[#222222] rounded-3xl shadow-2xl overflow-hidden">
-            <div className="p-6 border-b border-[#222222] flex items-center justify-between">
-              <h3 className="text-lg font-bold text-white tracking-tight">Record Inbound Lead</h3>
+          <div className="w-full max-w-xl bg-[#141414] border border-[#222222] rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+            <div className="p-6 border-b border-[#222222] bg-[#0E0E0E] flex items-center justify-between">
+              <div>
+                <h3 className="text-lg font-bold text-white tracking-tight">Add New Client Lead</h3>
+                <p className="text-xs text-neutral-400 mt-0.5">Record a consultation inquiry manually</p>
+              </div>
               <button
                 type="button"
                 onClick={() => setIsCreateModalOpen(false)}
-                className="text-neutral-400 hover:text-white cursor-pointer"
+                className="text-neutral-400 hover:text-white text-lg cursor-pointer"
               >
                 ✕
               </button>
             </div>
 
-            <form onSubmit={handleCreateLead} className="p-6 space-y-4 text-xs">
-              <div>
-                <label className="block text-[11px] font-bold text-neutral-300 uppercase tracking-wider mb-1.5">
-                  Client Name *
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Jonathan Reynolds"
-                  value={createForm.name}
-                  onChange={(e) => setCreateForm({ ...createForm, name: e.target.value })}
-                  className="w-full px-4 py-2.5 rounded-xl bg-[#0A0A0A] border border-[#2A2A2A] text-white text-xs focus:outline-none focus:border-[#F5C518]"
-                />
-              </div>
-
+            <form onSubmit={handleCreateSubmit} className="p-6 overflow-y-auto space-y-4 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-neutral-300 uppercase tracking-wider mb-1.5">
-                    Email Address *
-                  </label>
+                  <label className="font-bold text-neutral-300 block mb-1">Full Name *</label>
+                  <input
+                    type="text"
+                    required
+                    value={createForm.name}
+                    onChange={(e) => setCreateForm({ ...createForm, name: e.target.value })}
+                    placeholder="e.g. David Vance"
+                    className="w-full px-3.5 py-2 rounded-xl bg-[#0A0A0A] border border-[#2A2A2A] text-white focus:outline-none focus:border-[#F5C518]"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-neutral-300 block mb-1">Work Email *</label>
                   <input
                     type="email"
                     required
-                    placeholder="jonathan@company.com"
                     value={createForm.email}
                     onChange={(e) => setCreateForm({ ...createForm, email: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#0A0A0A] border border-[#2A2A2A] text-white text-xs focus:outline-none focus:border-[#F5C518]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-bold text-neutral-300 uppercase tracking-wider mb-1.5">
-                    Phone Number
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="+1 (555) 000-0000"
-                    value={createForm.phone}
-                    onChange={(e) => setCreateForm({ ...createForm, phone: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#0A0A0A] border border-[#2A2A2A] text-white text-xs focus:outline-none focus:border-[#F5C518]"
+                    placeholder="e.g. david@vancemedia.com"
+                    className="w-full px-3.5 py-2 rounded-xl bg-[#0A0A0A] border border-[#2A2A2A] text-white focus:outline-none focus:border-[#F5C518]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-neutral-300 uppercase tracking-wider mb-1.5">
-                    Company
-                  </label>
+                  <label className="font-bold text-neutral-300 block mb-1">Company</label>
                   <input
                     type="text"
-                    placeholder="Reynolds Corp"
                     value={createForm.company}
                     onChange={(e) => setCreateForm({ ...createForm, company: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#0A0A0A] border border-[#2A2A2A] text-white text-xs focus:outline-none focus:border-[#F5C518]"
+                    placeholder="e.g. Vance Media Global"
+                    className="w-full px-3.5 py-2 rounded-xl bg-[#0A0A0A] border border-[#2A2A2A] text-white focus:outline-none focus:border-[#F5C518]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-neutral-300 uppercase tracking-wider mb-1.5">
-                    Website URL
-                  </label>
+                  <label className="font-bold text-neutral-300 block mb-1">Phone Number</label>
                   <input
                     type="text"
-                    placeholder="https://reynolds.com"
-                    value={createForm.website}
-                    onChange={(e) => setCreateForm({ ...createForm, website: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#0A0A0A] border border-[#2A2A2A] text-white text-xs focus:outline-none focus:border-[#F5C518]"
+                    value={createForm.phone}
+                    onChange={(e) => setCreateForm({ ...createForm, phone: e.target.value })}
+                    placeholder="+1 555 0199"
+                    className="w-full px-3.5 py-2 rounded-xl bg-[#0A0A0A] border border-[#2A2A2A] text-white focus:outline-none focus:border-[#F5C518]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-neutral-300 uppercase tracking-wider mb-1.5">
-                    Budget Bracket
-                  </label>
+                  <label className="font-bold text-neutral-300 block mb-1">Traffic Origin</label>
                   <select
-                    value={createForm.budget_range}
-                    onChange={(e) => setCreateForm({ ...createForm, budget_range: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#0A0A0A] border border-[#2A2A2A] text-white text-xs focus:outline-none focus:border-[#F5C518]"
+                    value={createForm.source}
+                    onChange={(e) => setCreateForm({ ...createForm, source: e.target.value })}
+                    className="w-full px-3.5 py-2 rounded-xl bg-[#0A0A0A] border border-[#2A2A2A] text-white focus:outline-none focus:border-[#F5C518]"
                   >
-                    <option value="$5,000 - $10,000">$5,000 - $10,000 (Sprint Audit)</option>
-                    <option value="$10,000 - $25,000">$10,000 - $25,000 (Core Build)</option>
-                    <option value="$25,000 - $50,000">$25,000 - $50,000 (Full Transformation)</option>
-                    <option value="$50,000+">$50,000+ (Enterprise Retainer)</option>
+                    <option value="direct">Direct Traffic</option>
+                    <option value="google_serp">Google SERP</option>
+                    <option value="linkedin">LinkedIn</option>
+                    <option value="referral">Referral / Word of Mouth</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-neutral-300 uppercase tracking-wider mb-1.5">
-                    Primary Bottleneck
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="Custom Web Platform & Scalability"
-                    value={createForm.primary_bottleneck}
-                    onChange={(e) => setCreateForm({ ...createForm, primary_bottleneck: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#0A0A0A] border border-[#2A2A2A] text-white text-xs focus:outline-none focus:border-[#F5C518]"
-                  />
+                  <label className="font-bold text-neutral-300 block mb-1">Budget Bracket</label>
+                  <select
+                    value={createForm.budget_range}
+                    onChange={(e) => setCreateForm({ ...createForm, budget_range: e.target.value })}
+                    className="w-full px-3.5 py-2 rounded-xl bg-[#0A0A0A] border border-[#2A2A2A] text-white focus:outline-none focus:border-[#F5C518]"
+                  >
+                    <option value="$5,000 - $10,000">$5,000 - $10,000</option>
+                    <option value="$10,000 - $25,000">$10,000 - $25,000</option>
+                    <option value="$25,000 - $50,000">$25,000 - $50,000</option>
+                    <option value="$50k+ Tier-1 Systems">$50k+ Tier-1 Systems</option>
+                  </select>
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-neutral-300 uppercase tracking-wider mb-1.5">
-                  Consultation Request Message
-                </label>
-                <textarea
-                  rows={3}
-                  placeholder="Client project description and scope..."
-                  value={createForm.message}
-                  onChange={(e) => setCreateForm({ ...createForm, message: e.target.value })}
-                  className="w-full p-4 rounded-2xl bg-[#0A0A0A] border border-[#2A2A2A] text-white text-xs focus:outline-none focus:border-[#F5C518]"
+                <label className="font-bold text-neutral-300 block mb-1">Primary Architecture Challenge</label>
+                <input
+                  type="text"
+                  value={createForm.primary_bottleneck}
+                  onChange={(e) => setCreateForm({ ...createForm, primary_bottleneck: e.target.value })}
+                  placeholder="e.g. Microservice latency & high memory consumption"
+                  className="w-full px-3.5 py-2 rounded-xl bg-[#0A0A0A] border border-[#2A2A2A] text-white focus:outline-none focus:border-[#F5C518]"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#1F1F1F]">
+              <div>
+                <label className="font-bold text-neutral-300 block mb-1">Scope & Context Notes</label>
+                <textarea
+                  rows={3}
+                  value={createForm.message}
+                  onChange={(e) => setCreateForm({ ...createForm, message: e.target.value })}
+                  placeholder="Initial discovery notes, client timeline, or requirements..."
+                  className="w-full px-3.5 py-2 rounded-xl bg-[#0A0A0A] border border-[#2A2A2A] text-white focus:outline-none focus:border-[#F5C518]"
+                />
+              </div>
+
+              <div className="pt-2 flex items-center justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setIsCreateModalOpen(false)}
-                  className="px-4 py-2 rounded-full text-neutral-400 hover:text-white text-xs font-medium cursor-pointer"
+                  className="px-4 py-2 rounded-full text-neutral-400 hover:text-white cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  disabled={isCreatingLead}
-                  className="px-6 py-2.5 rounded-full bg-[#F5C518] hover:bg-[#E5B70E] text-black font-bold text-xs shadow-md shadow-[#F5C518]/20 transition-all disabled:opacity-50 cursor-pointer"
+                  disabled={isCreatingLead || !createForm.name.trim() || !createForm.email.trim()}
+                  className="px-5 py-2.5 rounded-full bg-[#F5C518] hover:bg-[#E5B70E] disabled:opacity-50 text-black font-bold text-xs shadow-md transition-all cursor-pointer"
                 >
-                  {isCreatingLead ? 'Recording...' : 'Create Lead'}
+                  {isCreatingLead ? 'Creating...' : 'Create Lead'}
                 </button>
               </div>
             </form>

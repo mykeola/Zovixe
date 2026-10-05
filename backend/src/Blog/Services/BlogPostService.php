@@ -15,7 +15,9 @@ use Src\Blog\Events\BlogPostCreated;
 use Src\Blog\Events\BlogPostDeleted;
 use Src\Blog\Events\BlogPostPublished;
 use Src\Blog\Events\BlogPostUpdated;
+use Src\Blog\Events\FreebieClaimed;
 use Src\Blog\Models\BlogPost;
+use Src\Leads\Models\Lead;
 use Src\Leads\Services\LeadService;
 
 final readonly class BlogPostService
@@ -273,7 +275,7 @@ final readonly class BlogPostService
     }
 
     /**
-     * Gated unlock: captures name and email into Leads CRM and provides download details.
+     * Gated unlock: captures name and email into Leads CRM with full provenance and provides download details.
      *
      * @param array<string, mixed> $payload
      * @return array{download_url: string, file_name: string, freebie_title: string|null, message: string}
@@ -283,14 +285,87 @@ final readonly class BlogPostService
         $name = trim((string) $payload['name']);
         $email = strtolower(trim((string) $payload['email']));
 
-        // Cross-Module EDA integration: record lead in CRM
-        $leadService->createLead([
+        $source = isset($payload['source']) && !empty($payload['source']) ? trim((string) $payload['source']) : 'direct';
+        $medium = isset($payload['medium']) ? trim((string) $payload['medium']) : null;
+        $campaign = isset($payload['campaign']) ? trim((string) $payload['campaign']) : null;
+        $referrerUrl = isset($payload['referrer_url']) ? trim((string) $payload['referrer_url']) : null;
+        $landingPage = isset($payload['landing_page']) && !empty($payload['landing_page'])
+            ? trim((string) $payload['landing_page'])
+            : "/blog/{$post->slug}";
+        $conversionPoint = isset($payload['conversion_point']) && !empty($payload['conversion_point'])
+            ? trim((string) $payload['conversion_point'])
+            : 'blog_gated_freebie';
+
+        $freebieName = $post->freebie_title ?: $post->title;
+        $actionTitle = "Downloaded Freebie: {$freebieName}";
+
+        /** @var Lead|null $lead */
+        $lead = Lead::query()->where('email', $email)->first();
+
+        if ($lead === null) {
+            $lead = $leadService->createLead([
+                'name' => $name,
+                'email' => $email,
+                'service_interest' => 'Lead Magnet: ' . $freebieName,
+                'message' => "Downloaded freebie '{$freebieName}' from article: '{$post->title}'",
+                'status' => 'new',
+                'source' => $source,
+                'medium' => $medium,
+                'campaign' => $campaign,
+                'referrer_url' => $referrerUrl,
+                'landing_page' => $landingPage,
+                'conversion_point' => $conversionPoint,
+                'initial_action' => $actionTitle,
+            ]);
+        } else {
+            // Backfill lead name or attribution if empty
+            $updateData = [];
+            if (empty($lead->name) && !empty($name)) {
+                $updateData['name'] = $name;
+            }
+            if (empty($lead->source) && !empty($source)) {
+                $updateData['source'] = $source;
+                $updateData['medium'] = $medium;
+                $updateData['campaign'] = $campaign;
+                $updateData['referrer_url'] = $referrerUrl;
+                $updateData['landing_page'] = $landingPage;
+                $updateData['conversion_point'] = $conversionPoint;
+                $updateData['initial_action'] = $actionTitle;
+            }
+            if (!empty($updateData)) {
+                $lead->update($updateData);
+            }
+        }
+
+        // Record the freebie download in the lead's activity journey
+        $leadService->recordActivity(
+            $lead,
+            'freebie_download',
+            $actionTitle,
+            "Downloaded free resource '{$post->freebie_file_name}' from post: {$post->title}",
+            [
+                'landing_page' => $landingPage,
+                'referrer_url' => $referrerUrl,
+                'source' => $source,
+                'metadata' => [
+                    'post_id' => $post->id,
+                    'post_slug' => $post->slug,
+                    'post_title' => $post->title,
+                    'freebie_title' => $post->freebie_title,
+                    'file_name' => $post->freebie_file_name,
+                    'file_size' => $post->freebie_file_size,
+                ],
+            ]
+        );
+
+        // Cross-Module EDA Domain Event
+        event(new FreebieClaimed($post, [
             'name' => $name,
             'email' => $email,
-            'service_interest' => 'Lead Magnet: ' . ($post->freebie_title ?: $post->title),
-            'message' => "Downloaded freebie '{$post->freebie_title}' from article: '{$post->title}'",
-            'status' => 'new',
-        ]);
+            'lead_id' => $lead->id,
+            'source' => $source,
+            'landing_page' => $landingPage,
+        ]));
 
         return [
             'download_url' => url("/api/v1/blog/posts/{$post->slug}/download-freebie"),

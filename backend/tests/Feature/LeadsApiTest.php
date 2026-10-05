@@ -49,10 +49,30 @@ final class LeadsApiTest extends TestCase
             'name' => 'Sarah Connor',
             'email' => 'sarah@skynet-defense.com',
             'phone' => '+1 555 0199',
+            'source' => 'google_serp',
+            'medium' => 'organic',
+            'referrer_url' => 'https://www.google.com/search?q=systems+architecture+consultancy',
+            'landing_page' => '/',
+            'conversion_point' => 'consultancy_qualification_modal',
         ]);
 
         $initial->assertStatus(201);
         $leadId = $initial->json('data.id');
+
+        // Check attribution in DB
+        $this->assertDatabaseHas('leads', [
+            'id' => $leadId,
+            'source' => 'google_serp',
+            'medium' => 'organic',
+            'conversion_point' => 'consultancy_qualification_modal',
+        ]);
+
+        // Check Step 1 activity recorded
+        $this->assertDatabaseHas('lead_activities', [
+            'lead_id' => $leadId,
+            'activity_type' => 'lead_capture_step_1',
+            'source' => 'google_serp',
+        ]);
 
         // Step 2: Company details
         $step2 = $this->patchJson("/api/v1/leads/{$leadId}/qualify", [
@@ -73,6 +93,12 @@ final class LeadsApiTest extends TestCase
                     'is_completed' => false,
                 ],
             ]);
+
+        // Check Step 2 activity recorded
+        $this->assertDatabaseHas('lead_activities', [
+            'lead_id' => $leadId,
+            'activity_type' => 'qualification_step_2',
+        ]);
 
         // Step 3 & 4: Bottleneck & completion
         $step4 = $this->patchJson("/api/v1/leads/{$leadId}/qualify", [
@@ -100,6 +126,12 @@ final class LeadsApiTest extends TestCase
             'id' => $leadId,
             'is_completed' => 1,
             'status' => 'qualified',
+        ]);
+
+        // Check completion activity recorded
+        $this->assertDatabaseHas('lead_activities', [
+            'lead_id' => $leadId,
+            'activity_type' => 'qualification_completed',
         ]);
     }
 

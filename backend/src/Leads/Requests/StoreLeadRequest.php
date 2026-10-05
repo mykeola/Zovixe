@@ -33,6 +33,13 @@ final class StoreLeadRequest extends FormRequest
             'company' => ['nullable', 'string', 'max:255'],
             'service_interest' => ['nullable', 'string', 'max:255'],
             'message' => ['nullable', 'string', 'max:5000'],
+            'source' => ['nullable', 'string', 'max:100'],
+            'medium' => ['nullable', 'string', 'max:100'],
+            'campaign' => ['nullable', 'string', 'max:255'],
+            'referrer_url' => ['nullable', 'string', 'max:2048'],
+            'landing_page' => ['nullable', 'string', 'max:2048'],
+            'conversion_point' => ['nullable', 'string', 'max:255'],
+            'initial_action' => ['nullable', 'string', 'max:255'],
         ];
     }
 

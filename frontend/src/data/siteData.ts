@@ -3,8 +3,8 @@ import { Project } from '@/types';
 export const siteData = {
   brand: {
     name: 'Zovixe Digital Studio',
-    tagline: 'Scale Your Operations with Intelligent Systems Architecture',
-    subtext: "Stop patching operational bottlenecks with generic AI tools. We build custom, repeatable AI frameworks that streamline your sales pipeline, automate customer onboarding, and free up your core team to focus on growth.",
+    tagline: "Automate the operations your team can't scale",
+    subtext: "We forward deploy engineers to automate operations across your business with AI systems.",
   },
   navigation: [
     { label: 'Why Us', href: '#why-us' },
@@ -26,7 +26,7 @@ export const siteData = {
     fundingCaption: "in funding raised by start-ups we've worked with.",
   },
   testimonial: {
-    quote: 'The final product exceeded my expectations. Impressed with the results!',
+    quote: 'Zovixe has been critical to us implementing AI workflows internally within our organization. By automating the messy, ad-hoc workflows our team was never able to standardize (sales handoffs, competitive intel, internal ops), Zovixe has let our reps focus solely on closing deals which is the most valuable thing they can be doing.',
     reviewers: [
       { initials: 'CC', name: 'Chris Cole' },
       { initials: 'AS', name: 'Alena Stone' },
@@ -57,12 +57,17 @@ export const siteData = {
       description:
         'Most "AI consultants" simply want to sell you the latest generic chatbot. We take a structural approach. As systems architects, we diagnose bottlenecks and build the engine, ensuring your team knows exactly how to drive it.',
     },
+    {
+      id: 'how-we-work',
+      title: 'How We Work',
+      description: 'We build the systems that do the work, and work with you to get them into production.'
+    },
   ],
   about: {
     heading: "Growth Shouldn't Break Your Business",
     description:
       "For service-based businesses and lean teams, rapid growth often exposes structural cracks. If your team is spending more time managing processes than delivering value, you have a systems problem. The Solution isn't more software. It's better architecture.",
-    teamBadge: 'Built for Ambitious Teams',
+    teamBadge: 'Established for Ambitious Teams',
     teamBadgeText:
       "We specialize in partnering with high-growth startups and service-based companies that have proven product-market fit but are struggling with the friction of scaling. We act as your dedicated systems architects.",
     imageSrc: '/images/team.jpg',

@@ -9,13 +9,36 @@ import {
   User,
 } from '@/types';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000/api/v1';
+function resolveApiBaseUrl(): string {
+  if (process.env.NEXT_PUBLIC_API_BASE_URL) {
+    return process.env.NEXT_PUBLIC_API_BASE_URL;
+  }
+  if (typeof window !== 'undefined') {
+    const host = window.location.hostname;
+    if (host.includes('oafn.bio') || host.includes('zovixe')) {
+      return 'https://studio.oafn.bio/api/v1';
+    }
+  }
+  return 'http://localhost:8000/api/v1';
+}
+
+const API_BASE_URL = resolveApiBaseUrl();
 
 class ApiClient {
   private baseUrl: string;
 
   constructor(baseUrl: string) {
     this.baseUrl = baseUrl;
+  }
+
+  public getBaseUrl(): string {
+    if (typeof window !== 'undefined') {
+      const host = window.location.hostname;
+      if (host.includes('oafn.bio') || host.includes('zovixe')) {
+        return 'https://studio.oafn.bio/api/v1';
+      }
+    }
+    return this.baseUrl || 'https://studio.oafn.bio/api/v1';
   }
 
   public getAuthToken(): string | null {
@@ -51,7 +74,8 @@ class ApiClient {
     endpoint: string,
     options: RequestInit = {}
   ): Promise<ApiResponse<T>> {
-    const url = `${this.baseUrl}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
+    const activeBaseUrl = this.getBaseUrl();
+    const url = `${activeBaseUrl}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
     const token = this.getAuthToken();
 
     const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
@@ -213,7 +237,16 @@ class ApiClient {
 
   public async claimBlogFreebie(
     slug: string,
-    payload: { name: string; email: string }
+    payload: {
+      name: string;
+      email: string;
+      source?: string;
+      medium?: string;
+      campaign?: string;
+      referrer_url?: string;
+      landing_page?: string;
+      conversion_point?: string;
+    }
   ): Promise<ApiResponse<{ download_url: string; file_name: string; freebie_title: string; message: string }>> {
     return this.request<{ download_url: string; file_name: string; freebie_title: string; message: string }>(
       `/blog/posts/${slug}/claim-freebie`,
@@ -239,10 +272,11 @@ class ApiClient {
     });
   }
 
-  public async getAdminLeads(params: { status?: string; search?: string } = {}): Promise<ApiResponse<Lead[]>> {
+  public async getAdminLeads(params: { status?: string; search?: string; source?: string } = {}): Promise<ApiResponse<Lead[]>> {
     const query = new URLSearchParams();
     if (params.status && params.status !== 'all') query.append('status', params.status);
     if (params.search) query.append('search', params.search);
+    if (params.source && params.source !== 'all') query.append('source', params.source);
     return this.request<Lead[]>(`/admin/leads?${query.toString()}`, { method: 'GET' });
   }
 
@@ -269,6 +303,10 @@ class ApiClient {
 
   public async deleteAdminLead(id: number): Promise<ApiResponse<null>> {
     return this.request<null>(`/admin/leads/${id}`, { method: 'DELETE' });
+  }
+
+  public async deleteLead(id: number): Promise<ApiResponse<null>> {
+    return this.deleteAdminLead(id);
   }
 
   // --- Portfolio ---

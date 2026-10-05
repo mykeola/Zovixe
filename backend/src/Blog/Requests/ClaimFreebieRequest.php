@@ -26,6 +26,12 @@ final class ClaimFreebieRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255'],
+            'source' => ['nullable', 'string', 'max:100'],
+            'medium' => ['nullable', 'string', 'max:100'],
+            'campaign' => ['nullable', 'string', 'max:255'],
+            'referrer_url' => ['nullable', 'string', 'max:2048'],
+            'landing_page' => ['nullable', 'string', 'max:2048'],
+            'conversion_point' => ['nullable', 'string', 'max:255'],
         ];
     }
 

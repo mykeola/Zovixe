@@ -20,6 +20,7 @@ import {
   ShieldCheck,
   Send,
 } from 'lucide-react';
+import { getAttributionContext } from '@/lib/attribution';
 
 interface BookCallModalProps {
   isOpen: boolean;
@@ -128,12 +129,24 @@ export const BookCallModal: React.FC<BookCallModalProps> = ({ isOpen, onClose })
 
     setIsLoading(true);
 
+    const attribution = getAttributionContext({
+      conversionPoint: 'consultancy_qualification_modal',
+      initialAction: 'Started Systems Audit Qualification (Step 1 Contact Captured)',
+    });
+
     try {
       const res = await apiClient.submitLead({
         name: name.trim(),
         email: email.trim(),
         phone: phone.trim() || undefined,
         service_interest: primaryBottleneck,
+        source: attribution.source,
+        medium: attribution.medium,
+        campaign: attribution.campaign,
+        referrer_url: attribution.referrer_url,
+        landing_page: attribution.landing_page,
+        conversion_point: attribution.conversion_point,
+        initial_action: attribution.initial_action,
       });
 
       if (res.success && res.data?.id) {
@@ -171,6 +184,7 @@ export const BookCallModal: React.FC<BookCallModalProps> = ({ isOpen, onClose })
         team_size: teamSize,
         revenue_range: revenueRange,
         qualification_step: 2,
+        landing_page: typeof window !== 'undefined' ? window.location.pathname : '/',
       });
 
       if (res.success) {
@@ -204,6 +218,7 @@ export const BookCallModal: React.FC<BookCallModalProps> = ({ isOpen, onClose })
         tech_stack: techStack,
         message: message.trim() || undefined,
         qualification_step: 3,
+        landing_page: typeof window !== 'undefined' ? window.location.pathname : '/',
       });
 
       if (res.success) {
@@ -238,6 +253,7 @@ export const BookCallModal: React.FC<BookCallModalProps> = ({ isOpen, onClose })
         target_roi: targetRoi.trim() || undefined,
         qualification_step: 4,
         is_completed: true,
+        landing_page: typeof window !== 'undefined' ? window.location.pathname : '/',
       });
 
       if (res.success) {

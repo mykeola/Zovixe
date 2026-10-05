@@ -36,6 +36,9 @@ final class QualifyLeadRequest extends FormRequest
             'message' => ['nullable', 'string', 'max:5000'],
             'qualification_step' => ['nullable', 'integer', 'min:1', 'max:5'],
             'is_completed' => ['nullable', 'boolean'],
+            'landing_page' => ['nullable', 'string', 'max:2048'],
+            'referrer_url' => ['nullable', 'string', 'max:2048'],
+            'source' => ['nullable', 'string', 'max:100'],
         ];
     }
 

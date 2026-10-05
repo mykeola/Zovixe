@@ -139,6 +139,71 @@ final class BlogFreebieApiTest extends TestCase
         $downloadResponse->assertHeader('content-disposition');
     }
 
+    public function test_public_user_claim_freebie_tracks_provenance_attribution_and_activity_journey(): void
+    {
+        Storage::fake('public');
+
+        $writer = $this->createWriter();
+
+        $fakeFilePath = 'blog/freebies/architecture-blueprint.pdf';
+        Storage::disk('public')->put($fakeFilePath, 'Fake PDF document content');
+
+        $post = BlogPost::query()->create([
+            'title' => 'Building Event-Driven Systems in Laravel',
+            'slug' => 'building-event-driven-systems-laravel',
+            'content' => 'Deep dive into decoupled architectures...',
+            'status' => PostStatus::PUBLISHED->value,
+            'published_at' => now(),
+            'author_id' => $writer->id,
+            'has_freebie' => true,
+            'freebie_title' => 'Software Architecture Blueprint',
+            'freebie_file_path' => $fakeFilePath,
+            'freebie_file_name' => 'software-architecture-blueprint.pdf',
+        ]);
+
+        $payload = [
+            'name' => 'Alexander Pierce',
+            'email' => 'alexander@piercecloud.com',
+            'source' => 'google_serp',
+            'medium' => 'organic',
+            'campaign' => 'systems_blueprint_search',
+            'referrer_url' => 'https://www.google.com/search?q=laravel+event+driven+architecture+blueprint',
+            'landing_page' => "/blog/{$post->slug}",
+            'conversion_point' => 'blog_gated_freebie',
+        ];
+
+        $response = $this->postJson("/api/v1/blog/posts/{$post->slug}/claim-freebie", $payload);
+
+        $response->assertStatus(200)
+            ->assertJson([
+                'success' => true,
+                'data' => [
+                    'file_name' => 'software-architecture-blueprint.pdf',
+                    'freebie_title' => 'Software Architecture Blueprint',
+                ],
+            ]);
+
+        // Verify lead attribution is stored
+        $this->assertDatabaseHas('leads', [
+            'name' => 'Alexander Pierce',
+            'email' => 'alexander@piercecloud.com',
+            'source' => 'google_serp',
+            'medium' => 'organic',
+            'campaign' => 'systems_blueprint_search',
+            'landing_page' => "/blog/{$post->slug}",
+            'conversion_point' => 'blog_gated_freebie',
+            'initial_action' => 'Downloaded Freebie: Software Architecture Blueprint',
+        ]);
+
+        // Verify activity was recorded in lead_activities table
+        $this->assertDatabaseHas('lead_activities', [
+            'activity_type' => 'freebie_download',
+            'title' => 'Downloaded Freebie: Software Architecture Blueprint',
+            'page_url' => "/blog/{$post->slug}",
+            'source' => 'google_serp',
+        ]);
+    }
+
     public function test_claim_fails_when_name_or_email_is_missing(): void
     {
         $writer = $this->createWriter();

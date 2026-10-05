@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "pack:deploy": "powershell -Command \"Copy-Item -Path '.next/static' -Destination '.next/standalone/.next/' -Recurse -Force; Copy-Item -Path 'public' -Destination '.next/standalone/' -Recurse -Force; Copy-Item -Path '.env.production.example' -Destination '.next/standalone/.env' -Force; Compress-Archive -Path '.next/standalone/*' -DestinationPath '../frontend-deploy.zip' -Force; Write-Host 'frontend-deploy.zip created!'\""
   },
   "dependencies": {
     "clsx": "^2.1.1",

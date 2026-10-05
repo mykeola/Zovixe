@@ -8,21 +8,25 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Src\Auth\Models\User;
+use Src\Leads\Events\LeadActivityRecorded;
 use Src\Leads\Events\LeadCreated;
 use Src\Leads\Events\LeadOutreachLogged;
 use Src\Leads\Events\LeadUpdated;
 use Src\Leads\Models\Lead;
+use Src\Leads\Models\LeadActivity;
 
 final readonly class LeadService
 {
     /**
-     * List leads with filtering, search, and pagination.
+     * List leads with filtering, search, eager loaded activities, and pagination.
      *
      * @param array<string, mixed> $filters
      */
     public function listLeads(array $filters = []): LengthAwarePaginator
     {
-        $query = Lead::query()->orderBy('created_at', 'desc');
+        $query = Lead::query()
+            ->with(['activities'])
+            ->orderBy('created_at', 'desc');
 
         if (!empty($filters['status']) && $filters['status'] !== 'all') {
             $query->where('status', $filters['status']);
@@ -32,6 +36,10 @@ final readonly class LeadService
             $query->where('is_completed', filter_var($filters['is_completed'], FILTER_VALIDATE_BOOLEAN));
         }
 
+        if (!empty($filters['source']) && $filters['source'] !== 'all') {
+            $query->where('source', $filters['source']);
+        }
+
         if (!empty($filters['search'])) {
             $search = '%' . trim((string) $filters['search']) . '%';
             $query->where(function ($q) use ($search): void {
@@ -39,7 +47,9 @@ final readonly class LeadService
                   ->orWhere('email', 'like', $search)
                   ->orWhere('company', 'like', $search)
                   ->orWhere('service_interest', 'like', $search)
-                  ->orWhere('primary_bottleneck', 'like', $search);
+                  ->orWhere('primary_bottleneck', 'like', $search)
+                  ->orWhere('source', 'like', $search)
+                  ->orWhere('conversion_point', 'like', $search);
             });
         }
 
@@ -49,7 +59,41 @@ final readonly class LeadService
     }
 
     /**
-     * Immediately capture Step 1 contact information (prevents drop-off loss).
+     * Record a chronological activity for a lead's journey.
+     *
+     * @param Lead $lead
+     * @param string $activityType
+     * @param string $title
+     * @param string|null $description
+     * @param array<string, mixed> $context
+     * @return LeadActivity
+     */
+    public function recordActivity(
+        Lead $lead,
+        string $activityType,
+        string $title,
+        ?string $description = null,
+        array $context = []
+    ): LeadActivity {
+        $activity = LeadActivity::query()->create([
+            'lead_id' => $lead->id,
+            'activity_type' => $activityType,
+            'title' => $title,
+            'description' => $description,
+            'page_url' => isset($context['landing_page']) ? (string) $context['landing_page'] : (isset($context['page_url']) ? (string) $context['page_url'] : null),
+            'referrer_url' => isset($context['referrer_url']) ? (string) $context['referrer_url'] : null,
+            'source' => isset($context['source']) ? (string) $context['source'] : $lead->source,
+            'metadata' => $context['metadata'] ?? null,
+        ]);
+
+        // Dispatch domain event across EDA pipeline
+        event(new LeadActivityRecorded($lead, $activity));
+
+        return $activity;
+    }
+
+    /**
+     * Immediately capture Step 1 contact information (prevents drop-off loss) with attribution.
      *
      * @param array<string, mixed> $payload
      * @return Lead
@@ -64,21 +108,59 @@ final readonly class LeadService
             $serviceInterest = isset($payload['service_interest']) ? trim((string) $payload['service_interest']) : 'Systems Architecture';
             $message = isset($payload['message']) ? trim((string) $payload['message']) : null;
 
+            $source = isset($payload['source']) ? trim((string) $payload['source']) : 'direct';
+            $medium = isset($payload['medium']) ? trim((string) $payload['medium']) : null;
+            $campaign = isset($payload['campaign']) ? trim((string) $payload['campaign']) : null;
+            $referrerUrl = isset($payload['referrer_url']) ? trim((string) $payload['referrer_url']) : null;
+            $landingPage = isset($payload['landing_page']) ? trim((string) $payload['landing_page']) : '/';
+            $conversionPoint = isset($payload['conversion_point']) ? trim((string) $payload['conversion_point']) : 'consultancy_qualification_modal';
+            $initialAction = isset($payload['initial_action']) ? trim((string) $payload['initial_action']) : 'Started Systems Audit Qualification (Step 1)';
+
             /** @var Lead|null $existingLead */
             $existingLead = Lead::query()->where('email', $email)->first();
 
             if ($existingLead !== null) {
-                $existingLead->update([
+                $updateData = [
                     'name' => $name ?: $existingLead->name,
                     'phone' => $phone ?: $existingLead->phone,
                     'company' => $company ?: $existingLead->company,
                     'service_interest' => $serviceInterest ?: $existingLead->service_interest,
                     'message' => $message ?: $existingLead->message,
-                ]);
+                ];
+
+                // Backfill first-touch attribution if it wasn't previously set
+                if (empty($existingLead->source) && !empty($source)) {
+                    $updateData['source'] = $source;
+                    $updateData['medium'] = $medium;
+                    $updateData['campaign'] = $campaign;
+                    $updateData['referrer_url'] = $referrerUrl;
+                    $updateData['landing_page'] = $landingPage;
+                    $updateData['conversion_point'] = $conversionPoint;
+                    $updateData['initial_action'] = $initialAction;
+                }
+
+                $existingLead->update($updateData);
+
+                // Record re-engagement activity on lead journey
+                $this->recordActivity(
+                    $existingLead,
+                    'qualification_revisit',
+                    'Re-engaged with Systems Audit Qualification (Step 1)',
+                    "Updated contact details from landing page: {$landingPage}",
+                    [
+                        'landing_page' => $landingPage,
+                        'referrer_url' => $referrerUrl,
+                        'source' => $source,
+                        'metadata' => [
+                            'phone' => $phone,
+                            'company' => $company,
+                        ],
+                    ]
+                );
 
                 event(new LeadUpdated($existingLead));
 
-                return $existingLead->fresh();
+                return $existingLead->fresh(['activities']);
             }
 
             $lead = Lead::query()->create([
@@ -91,7 +173,31 @@ final readonly class LeadService
                 'status' => 'partial',
                 'qualification_step' => 1,
                 'is_completed' => false,
+                'source' => $source,
+                'medium' => $medium,
+                'campaign' => $campaign,
+                'referrer_url' => $referrerUrl,
+                'landing_page' => $landingPage,
+                'conversion_point' => $conversionPoint,
+                'initial_action' => $initialAction,
             ]);
+
+            // Record initial touchpoint in lead journey activity timeline
+            $this->recordActivity(
+                $lead,
+                'lead_capture_step_1',
+                'Started Systems Audit Qualification (Step 1 Contact Captured)',
+                "Visitor converted via {$conversionPoint} from {$source}" . ($medium ? " ({$medium})" : ''),
+                [
+                    'landing_page' => $landingPage,
+                    'referrer_url' => $referrerUrl,
+                    'source' => $source,
+                    'metadata' => [
+                        'phone' => $phone,
+                        'company' => $company,
+                    ],
+                ]
+            );
 
             // Dispatch EDA Domain Event so team or automation is aware of the new lead
             event(new LeadCreated($lead));
@@ -99,9 +205,10 @@ final readonly class LeadService
             Log::info('Step 1 contact captured into database.', [
                 'lead_id' => $lead->id,
                 'email' => $lead->email,
+                'source' => $source,
             ]);
 
-            return $lead;
+            return $lead->fresh(['activities']);
         });
     }
 
@@ -141,6 +248,44 @@ final readonly class LeadService
 
             $lead->update($data);
 
+            $pageUrl = $payload['landing_page'] ?? $lead->landing_page;
+            $referrerUrl = $payload['referrer_url'] ?? $lead->referrer_url;
+            $source = $payload['source'] ?? $lead->source;
+
+            // Record step advancement in journey activity timeline
+            if ($lead->is_completed) {
+                $this->recordActivity(
+                    $lead,
+                    'qualification_completed',
+                    'Completed Full Consultancy Qualification (Audit Ready)',
+                    "Budget: " . ($lead->budget_range ?? 'Not specified') . " | Timeline: " . ($lead->timeline ?? 'Flexible') . " | Bottleneck: " . ($lead->primary_bottleneck ?? 'N/A'),
+                    [
+                        'landing_page' => $pageUrl,
+                        'referrer_url' => $referrerUrl,
+                        'source' => $source,
+                        'metadata' => [
+                            'budget_range' => $lead->budget_range,
+                            'timeline' => $lead->timeline,
+                            'tech_stack' => $lead->tech_stack,
+                            'target_roi' => $lead->target_roi,
+                        ],
+                    ]
+                );
+            } else {
+                $stepNumber = $payload['qualification_step'] ?? $lead->qualification_step;
+                $this->recordActivity(
+                    $lead,
+                    "qualification_step_{$stepNumber}",
+                    "Saved Qualification Step {$stepNumber}",
+                    "Company: " . ($lead->company ?? 'N/A') . " | Primary Bottleneck: " . ($lead->primary_bottleneck ?? 'N/A'),
+                    [
+                        'landing_page' => $pageUrl,
+                        'referrer_url' => $referrerUrl,
+                        'source' => $source,
+                    ]
+                );
+            }
+
             // Dispatch EDA event
             event(new LeadUpdated($lead));
 
@@ -150,12 +295,12 @@ final readonly class LeadService
                 'is_completed' => $lead->is_completed,
             ]);
 
-            return $lead->fresh();
+            return $lead->fresh(['activities']);
         });
     }
 
     /**
-     * Create a new consultation lead manually (Admin CRM).
+     * Create a new consultation lead manually (Admin CRM or external webhook).
      *
      * @param array<string, mixed> $payload
      * @return Lead
@@ -163,6 +308,11 @@ final readonly class LeadService
     public function createLead(array $payload): Lead
     {
         return DB::transaction(function () use ($payload): Lead {
+            $source = isset($payload['source']) ? trim((string) $payload['source']) : 'direct';
+            $landingPage = isset($payload['landing_page']) ? trim((string) $payload['landing_page']) : '/';
+            $conversionPoint = isset($payload['conversion_point']) ? trim((string) $payload['conversion_point']) : 'admin_crm';
+            $initialAction = isset($payload['initial_action']) ? trim((string) $payload['initial_action']) : 'Lead profile recorded';
+
             $lead = Lead::query()->create([
                 'name' => trim((string) ($payload['name'] ?? '')),
                 'email' => strtolower(trim((string) ($payload['email'] ?? ''))),
@@ -182,11 +332,31 @@ final readonly class LeadService
                 'status' => (string) ($payload['status'] ?? 'new'),
                 'qualification_step' => 4,
                 'is_completed' => true,
+                'source' => $source,
+                'medium' => isset($payload['medium']) ? trim((string) $payload['medium']) : null,
+                'campaign' => isset($payload['campaign']) ? trim((string) $payload['campaign']) : null,
+                'referrer_url' => isset($payload['referrer_url']) ? trim((string) $payload['referrer_url']) : null,
+                'landing_page' => $landingPage,
+                'conversion_point' => $conversionPoint,
+                'initial_action' => $initialAction,
             ]);
+
+            // Record initial creation in activity timeline
+            $this->recordActivity(
+                $lead,
+                'lead_created',
+                $initialAction,
+                $payload['message'] ?? 'Initial lead creation record.',
+                [
+                    'landing_page' => $landingPage,
+                    'referrer_url' => $payload['referrer_url'] ?? null,
+                    'source' => $source,
+                ]
+            );
 
             event(new LeadCreated($lead));
 
-            return $lead;
+            return $lead->fresh(['activities']);
         });
     }
 
@@ -221,11 +391,19 @@ final readonly class LeadService
             if (array_key_exists('outreach_notes', $payload)) $data['outreach_notes'] = $payload['outreach_notes'];
             if (array_key_exists('contact_channel', $payload)) $data['contact_channel'] = $payload['contact_channel'];
 
+            if (array_key_exists('source', $payload)) $data['source'] = $payload['source'];
+            if (array_key_exists('medium', $payload)) $data['medium'] = $payload['medium'];
+            if (array_key_exists('campaign', $payload)) $data['campaign'] = $payload['campaign'];
+            if (array_key_exists('referrer_url', $payload)) $data['referrer_url'] = $payload['referrer_url'];
+            if (array_key_exists('landing_page', $payload)) $data['landing_page'] = $payload['landing_page'];
+            if (array_key_exists('conversion_point', $payload)) $data['conversion_point'] = $payload['conversion_point'];
+            if (array_key_exists('initial_action', $payload)) $data['initial_action'] = $payload['initial_action'];
+
             $lead->update($data);
 
             event(new LeadUpdated($lead));
 
-            return $lead->fresh();
+            return $lead->fresh(['activities']);
         });
     }
 
@@ -254,9 +432,25 @@ final readonly class LeadService
                 'status' => $payload['status'] ?? ($lead->status === 'new' || $lead->status === 'partial' ? 'contacted' : $lead->status),
             ]);
 
+            // Record outreach in activity timeline
+            $this->recordActivity(
+                $lead,
+                'outreach_logged',
+                "Outreach Sent via " . strtoupper($channel),
+                $newNotes,
+                [
+                    'source' => $lead->source,
+                    'metadata' => [
+                        'actor_id' => $actor->id,
+                        'actor_name' => $actor->name,
+                        'channel' => $channel,
+                    ],
+                ]
+            );
+
             event(new LeadOutreachLogged($lead, $actor, $channel, $newNotes));
 
-            return $lead->fresh();
+            return $lead->fresh(['activities']);
         });
     }
 

@@ -73,6 +73,8 @@ final readonly class AdminLeadController
      */
     public function show(Lead $lead): JsonResponse
     {
+        $lead->load('activities');
+
         return response()->json([
             'success' => true,
             'message' => 'Lead details retrieved.',

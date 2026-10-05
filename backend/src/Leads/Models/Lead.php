@@ -40,6 +40,13 @@ final class Lead extends Model
         'status',
         'qualification_step',
         'is_completed',
+        'source',
+        'medium',
+        'campaign',
+        'referrer_url',
+        'landing_page',
+        'conversion_point',
+        'initial_action',
         'last_contacted_at',
     ];
 
@@ -54,4 +61,12 @@ final class Lead extends Model
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];
+
+    /**
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany<LeadActivity, $this>
+     */
+    public function activities(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(LeadActivity::class, 'lead_id')->orderBy('created_at', 'desc');
+    }
 }
