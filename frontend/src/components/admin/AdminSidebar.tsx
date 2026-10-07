@@ -13,15 +13,23 @@ import {
   Headphones,
   LayoutDashboard,
   ExternalLink,
+  X,
 } from 'lucide-react';
 
 interface AdminSidebarProps {
   activeTab: 'overview' | 'blog' | 'leads' | 'users';
   onSelectTab: (tab: 'overview' | 'blog' | 'leads' | 'users') => void;
+  isOpen?: boolean;
+  onClose?: () => void;
 }
 
-export function AdminSidebar({ activeTab, onSelectTab }: AdminSidebarProps) {
+export function AdminSidebar({ activeTab, onSelectTab, isOpen = false, onClose }: AdminSidebarProps) {
   const { user, logout, hasRole } = useAuth();
+
+  const handleSelect = (tab: 'overview' | 'blog' | 'leads' | 'users') => {
+    onSelectTab(tab);
+    if (onClose) onClose();
+  };
 
   const getRoleBadge = () => {
     switch (user?.role) {
@@ -55,27 +63,55 @@ export function AdminSidebar({ activeTab, onSelectTab }: AdminSidebarProps) {
   const badge = getRoleBadge();
 
   return (
-    <aside className="w-64 border-r border-[#1F1F1F] bg-[#0A0A0A] text-white flex flex-col justify-between h-screen sticky top-0 shrink-0 select-none">
-      <div>
-        {/* Brand header */}
-        <div className="p-6 border-b border-[#1F1F1F]">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#141414] border border-[#2A2A2A] flex items-center justify-center font-bold text-[#F5C518] text-lg shadow-md">
-              Z
+    <>
+      {/* Mobile Backdrop Overlay */}
+      {isOpen && (
+        <div
+          onClick={onClose}
+          className="fixed inset-0 z-40 bg-black/70 backdrop-blur-sm lg:hidden transition-opacity"
+        />
+      )}
+
+      {/* Sidebar Container: Fixed slide-over on mobile, sticky sidebar on desktop */}
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 w-72 lg:w-64 border-r border-[#1F1F1F] bg-[#0A0A0A] text-white flex flex-col justify-between h-screen shrink-0 select-none transition-transform duration-300 ease-in-out lg:translate-x-0 lg:sticky lg:top-0 ${
+          isOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
+        <div>
+          {/* Brand header */}
+          <div className="p-5 lg:p-6 border-b border-[#1F1F1F] flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <img
+                src="/images/zovixe-icon.webp"
+                alt="Zovixe Logo"
+                className="w-8 h-8 rounded-lg object-contain shadow-md"
+              />
+              <div>
+                <h2 className="font-bold text-white text-sm tracking-tight">Zovixe Studio</h2>
+                <p className="text-[10px] text-neutral-400 uppercase tracking-widest font-mono">Workspace</p>
+              </div>
             </div>
-            <div>
-              <h2 className="font-bold text-white text-sm tracking-tight">Zovixe Studio</h2>
-              <p className="text-[10px] text-neutral-400 uppercase tracking-widest font-mono">Workspace</p>
-            </div>
+
+            {/* Mobile close button */}
+            {onClose && (
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close navigation sidebar"
+                className="lg:hidden p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-neutral-800/80 transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            )}
           </div>
-        </div>
 
         {/* Navigation Items */}
         <div className="p-4 space-y-1.5">
           {/* Overview */}
           <button
             type="button"
-            onClick={() => onSelectTab('overview')}
+            onClick={() => handleSelect('overview')}
             className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-full text-xs font-semibold transition-all duration-150 cursor-pointer ${
               activeTab === 'overview'
                 ? 'bg-[#F5C518] text-black shadow-md shadow-[#F5C518]/15'
@@ -90,11 +126,11 @@ export function AdminSidebar({ activeTab, onSelectTab }: AdminSidebarProps) {
           {hasRole(['admin', 'content_writer']) && (
             <button
               type="button"
-              onClick={() => onSelectTab('blog')}
+              onClick={() => handleSelect('blog')}
               className={`w-full flex items-center justify-between px-4 py-2.5 rounded-full text-xs font-semibold transition-all duration-150 cursor-pointer ${
                 activeTab === 'blog'
                   ? 'bg-[#F5C518] text-black shadow-md shadow-[#F5C518]/15'
-                  : 'text-neutral-400 hover:text-white hover:bg-[#141414]'
+                : 'text-neutral-400 hover:text-white hover:bg-[#141414]'
               }`}
             >
               <div className="flex items-center gap-3">
@@ -113,11 +149,11 @@ export function AdminSidebar({ activeTab, onSelectTab }: AdminSidebarProps) {
           {hasRole(['admin', 'personal_assistant']) && (
             <button
               type="button"
-              onClick={() => onSelectTab('leads')}
+              onClick={() => handleSelect('leads')}
               className={`w-full flex items-center justify-between px-4 py-2.5 rounded-full text-xs font-semibold transition-all duration-150 cursor-pointer ${
                 activeTab === 'leads'
                   ? 'bg-[#F5C518] text-black shadow-md shadow-[#F5C518]/15'
-                  : 'text-neutral-400 hover:text-white hover:bg-[#141414]'
+                : 'text-neutral-400 hover:text-white hover:bg-[#141414]'
               }`}
             >
               <div className="flex items-center gap-3">
@@ -136,11 +172,11 @@ export function AdminSidebar({ activeTab, onSelectTab }: AdminSidebarProps) {
           {user?.role === 'admin' && (
             <button
               type="button"
-              onClick={() => onSelectTab('users')}
+              onClick={() => handleSelect('users')}
               className={`w-full flex items-center justify-between px-4 py-2.5 rounded-full text-xs font-semibold transition-all duration-150 cursor-pointer ${
                 activeTab === 'users'
                   ? 'bg-[#F5C518] text-black shadow-md shadow-[#F5C518]/15'
-                  : 'text-neutral-400 hover:text-white hover:bg-[#141414]'
+                : 'text-neutral-400 hover:text-white hover:bg-[#141414]'
               }`}
             >
               <div className="flex items-center gap-3">
@@ -202,5 +238,6 @@ export function AdminSidebar({ activeTab, onSelectTab }: AdminSidebarProps) {
         </div>
       </div>
     </aside>
+  </>
   );
 }

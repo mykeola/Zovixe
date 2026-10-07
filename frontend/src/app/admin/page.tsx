@@ -8,12 +8,13 @@ import { BlogStudioView } from '@/components/admin/BlogStudioView';
 import { LeadsCRMView } from '@/components/admin/LeadsCRMView';
 import { TeamUsersView } from '@/components/admin/TeamUsersView';
 import { OverviewDashboardView } from '@/components/admin/OverviewDashboardView';
-import { ShieldAlert, RefreshCw } from 'lucide-react';
+import { ShieldAlert, RefreshCw, Menu, X } from 'lucide-react';
 
 export default function AdminDashboardPage() {
   const router = useRouter();
   const { user, isLoading, hasRole } = useAuth();
   const [activeTab, setActiveTab] = useState<'overview' | 'blog' | 'leads' | 'users'>('overview');
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   // Route protection
   useEffect(() => {
@@ -56,15 +57,62 @@ export default function AdminDashboardPage() {
     }
   };
 
+  const getTabLabel = () => {
+    switch (activeTab) {
+      case 'overview':
+        return 'Overview';
+      case 'blog':
+        return 'Blog Studio';
+      case 'leads':
+        return 'Leads CRM';
+      case 'users':
+        return 'Team Roster';
+    }
+  };
+
   return (
-    <div className="flex min-h-screen bg-[#0A0A0A] text-white">
-      {/* Role-Aware Left Sidebar */}
-      <AdminSidebar activeTab={activeTab} onSelectTab={setActiveTab} />
+    <div className="min-h-screen bg-[#0A0A0A] text-white flex flex-col lg:flex-row">
+      {/* Mobile Top App Bar (Sticky) */}
+      <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-[#0A0A0A]/95 backdrop-blur-md border-b border-[#1F1F1F]">
+        <div className="flex items-center gap-2.5">
+          <img
+            src="/images/zovixe-icon.webp"
+            alt="Zovixe Logo"
+            className="w-7 h-7 rounded-lg object-contain shadow-sm"
+          />
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="font-bold text-white text-xs tracking-tight">Zovixe Studio</span>
+              <span className="text-[10px] text-[#F5C518] font-mono font-semibold bg-[#F5C518]/10 border border-[#F5C518]/25 px-1.5 py-0.5 rounded-full">
+                {getTabLabel()}
+              </span>
+            </div>
+            <p className="text-[9px] text-neutral-400 font-mono">{user.role_label}</p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+          aria-label="Toggle navigation drawer"
+          className="p-2 rounded-xl text-neutral-300 hover:text-white bg-[#141414] border border-[#262626] transition-colors"
+        >
+          {isMobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+        </button>
+      </header>
+
+      {/* Role-Aware Left Sidebar / Drawer */}
+      <AdminSidebar
+        activeTab={activeTab}
+        onSelectTab={setActiveTab}
+        isOpen={isMobileMenuOpen}
+        onClose={() => setIsMobileMenuOpen(false)}
+      />
 
       {/* Main Content Workspace */}
-      <main className="flex-1 p-6 lg:p-10 max-w-7xl mx-auto overflow-y-auto bg-[#0A0A0A]">
+      <main className="flex-1 p-4 sm:p-6 lg:p-10 max-w-7xl w-full mx-auto overflow-y-auto bg-[#0A0A0A]">
         {!canAccessTab(activeTab) ? (
-          <div className="p-8 border border-red-500/20 bg-red-500/10 rounded-3xl text-center max-w-md mx-auto mt-20">
+          <div className="p-6 sm:p-8 border border-red-500/20 bg-red-500/10 rounded-3xl text-center max-w-md mx-auto mt-12 sm:mt-20">
             <ShieldAlert className="w-12 h-12 text-red-400 mx-auto mb-3" />
             <h3 className="text-lg font-bold text-white">Access Boundary Enforced</h3>
             <p className="text-xs text-neutral-400 mt-2">

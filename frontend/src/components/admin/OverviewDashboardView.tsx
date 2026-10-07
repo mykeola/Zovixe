@@ -26,17 +26,17 @@ export function OverviewDashboardView({ onNavigate }: OverviewDashboardViewProps
   return (
     <div className="space-y-8 font-sans">
       {/* Welcome banner */}
-      <div className="relative overflow-hidden rounded-3xl border border-[#222222] bg-[#141414] p-8 sm:p-10 shadow-2xl">
+      <div className="relative overflow-hidden rounded-3xl border border-[#222222] bg-[#141414] p-5 sm:p-8 lg:p-10 shadow-2xl">
         {/* Subtle yellow glow */}
         <div className="absolute top-0 right-0 w-80 h-80 bg-[#F5C518]/10 blur-[100px] pointer-events-none rounded-full" />
 
         <div className="relative z-10 max-w-2xl space-y-4">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#1F1F1F] border border-[#2E2E2E] text-xs text-[#F5C518] font-mono">
+          <div className="inline-flex items-center gap-2 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-[#1F1F1F] border border-[#2E2E2E] text-[10px] sm:text-xs text-[#F5C518] font-mono">
             <span className="w-2 h-2 rounded-full bg-[#F5C518] animate-pulse" />
             <span>Modular Monolith & Event-Driven Architecture</span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
+          <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-tight">
             Welcome, {user?.name}
           </h1>
 

@@ -69,8 +69,12 @@ export default function AdminLoginPage() {
       </div>
 
       <div className="sm:mx-auto sm:w-full sm:max-w-md relative z-10 text-center">
-        <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#0A0A0A] text-[#F5C518] font-bold text-2xl shadow-xl mx-auto mb-4 border border-neutral-800">
-          Z
+        <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#0A0A0A] shadow-xl mx-auto mb-4 border border-neutral-800 p-2">
+          <img
+            src="/images/zovixe-icon.webp"
+            alt="Zovixe Logo"
+            className="w-10 h-10 object-contain rounded-lg"
+          />
         </div>
         <h1 className="text-3xl font-extrabold tracking-tight text-[#0A0A0A]">
           Zovixe Operations Portal
