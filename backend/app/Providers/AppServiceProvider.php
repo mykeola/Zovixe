@@ -35,6 +35,7 @@ final class AppServiceProvider extends ServiceProvider
             base_path('src/Blog/Migrations'),
             base_path('src/Leads/Migrations'),
             base_path('src/Portfolio/Migrations'),
+            base_path('src/Agents/Migrations'),
         ]);
 
         // Register Domain Policies

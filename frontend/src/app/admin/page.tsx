@@ -8,12 +8,13 @@ import { BlogStudioView } from '@/components/admin/BlogStudioView';
 import { LeadsCRMView } from '@/components/admin/LeadsCRMView';
 import { TeamUsersView } from '@/components/admin/TeamUsersView';
 import { OverviewDashboardView } from '@/components/admin/OverviewDashboardView';
+import { AgentSettingsView } from '@/components/admin/AgentSettingsView';
 import { ShieldAlert, RefreshCw, Menu, X } from 'lucide-react';
 
 export default function AdminDashboardPage() {
   const router = useRouter();
   const { user, isLoading, hasRole } = useAuth();
-  const [activeTab, setActiveTab] = useState<'overview' | 'blog' | 'leads' | 'users'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'blog' | 'leads' | 'users' | 'agents'>('overview');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   // Route protection
@@ -54,6 +55,8 @@ export default function AdminDashboardPage() {
         return hasRole(['admin', 'personal_assistant']);
       case 'users':
         return user.role === 'admin';
+      case 'agents':
+        return user.role === 'admin';
     }
   };
 
@@ -67,6 +70,8 @@ export default function AdminDashboardPage() {
         return 'Leads CRM';
       case 'users':
         return 'Team Roster';
+      case 'agents':
+        return 'AI Models & Copilot';
     }
   };
 
@@ -132,6 +137,7 @@ export default function AdminDashboardPage() {
             {activeTab === 'blog' && <BlogStudioView />}
             {activeTab === 'leads' && <LeadsCRMView />}
             {activeTab === 'users' && <TeamUsersView />}
+            {activeTab === 'agents' && <AgentSettingsView />}
           </>
         )}
       </main>

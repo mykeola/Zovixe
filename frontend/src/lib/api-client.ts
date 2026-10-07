@@ -314,6 +314,77 @@ class ApiClient {
     const query = category && category !== 'all' ? `?category=${encodeURIComponent(category)}` : '';
     return this.request<Project[]>(`/projects${query}`, { method: 'GET' });
   }
+
+  // --- AI Agent APIs ---
+  public async sendAgentMessage(
+    sessionId: string,
+    message: string,
+    mode: 'visitor_sales' | 'admin_copilot' = 'visitor_sales'
+  ): Promise<ApiResponse<{
+    session_id: string;
+    message: string;
+    mode: string;
+    provider_used: string;
+    model_used: string;
+    tools_executed: Array<{ tool: string; arguments: any; result: any }>;
+    lead_id?: number | null;
+  }>> {
+    return this.request('/agents/chat', {
+      method: 'POST',
+      body: JSON.stringify({ session_id: sessionId, message, mode }),
+    });
+  }
+
+  public async sendAdminCopilotMessage(
+    sessionId: string,
+    message: string
+  ): Promise<ApiResponse<any>> {
+    return this.request('/admin/agent/copilot', {
+      method: 'POST',
+      body: JSON.stringify({ session_id: sessionId, message }),
+    });
+  }
+
+  public async getAgentProviders(): Promise<ApiResponse<Array<{
+    provider: string;
+    model: string;
+    base_url?: string | null;
+    temperature: number;
+    is_active: boolean;
+    is_fallback: boolean;
+    has_key: boolean;
+    api_key_masked?: string | null;
+  }>>> {
+    return this.request('/admin/agent/providers', { method: 'GET' });
+  }
+
+  public async updateAgentProvider(
+    provider: string,
+    data: {
+      api_key?: string;
+      model: string;
+      base_url?: string;
+      temperature?: number;
+      is_active?: boolean;
+      is_fallback?: boolean;
+    }
+  ): Promise<ApiResponse<any>> {
+    return this.request(`/admin/agent/providers/${provider}`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  public async testAgentProvider(provider: string): Promise<ApiResponse<{
+    success: boolean;
+    provider: string;
+    model: string;
+    latency_ms: number;
+    message: string;
+  }>> {
+    return this.request(`/admin/agent/providers/${provider}/test`, { method: 'POST' });
+  }
 }
 
 export const apiClient = new ApiClient(API_BASE_URL);
+

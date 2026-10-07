@@ -18,3 +18,5 @@ require base_path('src/Auth/Routes/api.php');
 require base_path('src/Blog/Routes/api.php');
 require base_path('src/Leads/Routes/api.php');
 require base_path('src/Portfolio/Routes/api.php');
+require base_path('src/Agents/Routes/api.php');
+

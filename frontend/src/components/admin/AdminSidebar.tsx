@@ -14,11 +14,12 @@ import {
   LayoutDashboard,
   ExternalLink,
   X,
+  Bot,
 } from 'lucide-react';
 
 interface AdminSidebarProps {
-  activeTab: 'overview' | 'blog' | 'leads' | 'users';
-  onSelectTab: (tab: 'overview' | 'blog' | 'leads' | 'users') => void;
+  activeTab: 'overview' | 'blog' | 'leads' | 'users' | 'agents';
+  onSelectTab: (tab: 'overview' | 'blog' | 'leads' | 'users' | 'agents') => void;
   isOpen?: boolean;
   onClose?: () => void;
 }
@@ -26,7 +27,7 @@ interface AdminSidebarProps {
 export function AdminSidebar({ activeTab, onSelectTab, isOpen = false, onClose }: AdminSidebarProps) {
   const { user, logout, hasRole } = useAuth();
 
-  const handleSelect = (tab: 'overview' | 'blog' | 'leads' | 'users') => {
+  const handleSelect = (tab: 'overview' | 'blog' | 'leads' | 'users' | 'agents') => {
     onSelectTab(tab);
     if (onClose) onClose();
   };
@@ -185,6 +186,27 @@ export function AdminSidebar({ activeTab, onSelectTab, isOpen = false, onClose }
               </div>
               <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full ${activeTab === 'users' ? 'bg-black/10 text-black' : 'bg-[#F5C518]/20 text-[#F5C518]'}`}>
                 Admin
+              </span>
+            </button>
+          )}
+
+          {/* AI Agent & Models: Admin Only */}
+          {user?.role === 'admin' && (
+            <button
+              type="button"
+              onClick={() => handleSelect('agents')}
+              className={`w-full flex items-center justify-between px-4 py-2.5 rounded-full text-xs font-semibold transition-all duration-150 cursor-pointer ${
+                activeTab === 'agents'
+                  ? 'bg-[#F5C518] text-black shadow-md shadow-[#F5C518]/15'
+                : 'text-neutral-400 hover:text-white hover:bg-[#141414]'
+              }`}
+            >
+              <div className="flex items-center gap-3">
+                <Bot className={`w-4 h-4 ${activeTab === 'agents' ? 'text-black' : 'text-neutral-400'}`} />
+                AI Agent & Models
+              </div>
+              <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full ${activeTab === 'agents' ? 'bg-black/10 text-black' : 'bg-[#F5C518]/20 text-[#F5C518]'}`}>
+                LLM
               </span>
             </button>
           )}

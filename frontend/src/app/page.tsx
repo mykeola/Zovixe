@@ -18,9 +18,14 @@ import { ClientLogos } from '@/components/sections/ClientLogos';
 import { InfiniteMarquee } from '@/components/sections/InfiniteMarquee';
 import { Footer } from '@/components/sections/Footer';
 
-// Code-split BookCallModal so it loads asynchronously on demand
+// Code-split BookCallModal and AiAgentWidget so they load asynchronously on demand
 const BookCallModal = dynamic(
   () => import('@/components/modals/BookCallModal').then((mod) => mod.BookCallModal),
+  { ssr: false }
+);
+
+const AiAgentWidget = dynamic(
+  () => import('@/components/ui/AiAgentWidget').then((mod) => mod.AiAgentWidget),
   { ssr: false }
 );
 
@@ -92,6 +97,9 @@ export default function HomePage() {
         onClose={handleCloseBookModal}
         initialService={selectedService}
       />
+
+      {/* Autonomous AI Systems Architect Floating Agent */}
+      <AiAgentWidget onBookCallClick={(service) => handleOpenBookModal(service || 'AI Implementation Partner')} />
     </main>
   );
 }
