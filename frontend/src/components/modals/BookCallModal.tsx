@@ -294,8 +294,14 @@ export const BookCallModal: React.FC<BookCallModalProps> = ({
       {step < 5 && (
         <div className="mb-6">
           <div className="flex items-center justify-between text-xs font-semibold text-neutral-500 mb-2">
-            <span className="uppercase tracking-wider text-[11px] text-neutral-800 font-bold flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-[#F5C518]" />
+            <span className="uppercase tracking-wider text-[11px] text-neutral-800 font-bold flex items-center gap-2">
+              <img
+                src="/images/zovixe-icon.webp"
+                alt="Zovixe"
+                width={16}
+                height={16}
+                className="w-4 h-4 rounded object-contain flex-shrink-0"
+              />
               Consultancy Qualification Funnel
             </span>
             <span className="font-mono text-neutral-700 bg-neutral-200/70 px-2.5 py-0.5 rounded-full text-[11px]">

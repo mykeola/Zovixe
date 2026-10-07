@@ -140,7 +140,7 @@ export const ProductionAgentsSection: React.FC<ProductionAgentsSectionProps> = (
             className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F5C518]/15 border border-[#F5C518]/50 text-black text-xs sm:text-sm font-bold mb-6 shadow-2xs"
           >
             <Sparkles className="w-3.5 h-3.5 fill-[#F5C518] text-black" />
-            <span>New &middot; Production-ready Finance AI Agents</span>
+            <span>New &middot; Production-ready AI Agents</span>
           </motion.div>
 
           <motion.h2
@@ -151,7 +151,7 @@ export const ProductionAgentsSection: React.FC<ProductionAgentsSectionProps> = (
             className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-[#0A0A0A] leading-tight"
           >
             10 AI agents your{' '}
-            <span className="text-[#E5B70E] italic font-serif">finance team</span> can deploy in
+            <span className="text-[#E5B70E] italic font-serif"> team</span> can deploy in
             weeks
           </motion.h2>
 
@@ -162,7 +162,7 @@ export const ProductionAgentsSection: React.FC<ProductionAgentsSectionProps> = (
             transition={{ duration: 0.6, delay: 0.1, ease: 'easeOut' }}
             className="mt-4 text-base sm:text-lg text-neutral-600 leading-relaxed"
           >
-            From pitchbooks to KYC to month-end close &mdash; drop these agents into your existing
+            From pitchbooks to KYC to month-end close. Drop these agents into your existing
             Excel, PowerPoint, Word, and Outlook workflows.
           </motion.p>
         </div>
@@ -180,11 +180,10 @@ export const ProductionAgentsSection: React.FC<ProductionAgentsSectionProps> = (
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -20 }}
                   transition={{ duration: 0.4, delay: idx * 0.1, ease: 'easeOut' }}
-                  className={`bg-white rounded-3xl p-8 border ${
-                    isLead
-                      ? 'border-[#F5C518] ring-2 ring-[#F5C518]/30 shadow-md'
-                      : 'border-neutral-200/80 shadow-xs'
-                  } flex flex-col justify-between hover:shadow-md transition-all`}
+                  className={`bg-white rounded-3xl p-8 border ${isLead
+                    ? 'border-[#F5C518] ring-2 ring-[#F5C518]/30 shadow-md'
+                    : 'border-neutral-200/80 shadow-xs'
+                    } flex flex-col justify-between hover:shadow-md transition-all`}
                 >
                   <div>
                     {/* Icon & Category Header */}
@@ -229,7 +228,7 @@ export const ProductionAgentsSection: React.FC<ProductionAgentsSectionProps> = (
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-60px' }}
           transition={{ duration: 0.6, delay: 0.2, ease: 'easeOut' }}
-          className="p-3 bg-[#FAFAF8] rounded-2xl border border-neutral-200/80 flex flex-wrap items-center justify-center gap-2"
+          className="p-2 sm:p-3 bg-[#FAFAF8] rounded-2xl border border-neutral-200/80 flex overflow-x-auto no-scrollbar sm:flex-wrap items-center justify-start sm:justify-center gap-2 -mx-2 px-3 sm:mx-0"
         >
           {agents.map((agent) => {
             const Icon = agent.icon;
@@ -239,16 +238,15 @@ export const ProductionAgentsSection: React.FC<ProductionAgentsSectionProps> = (
                 key={agent.id}
                 type="button"
                 onClick={() => setActiveAgentId(agent.id)}
-                className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
-                  isSelected
-                    ? 'bg-[#F5C518] text-black font-extrabold shadow-xs border border-[#F5C518]'
-                    : 'text-neutral-700 hover:text-neutral-950 hover:bg-neutral-200/60'
-                }`}
+                className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium transition-all flex-shrink-0 cursor-pointer ${isSelected
+                  ? 'bg-[#F5C518] text-black font-extrabold shadow-xs border border-[#F5C518]'
+                  : 'text-neutral-700 hover:text-neutral-950 hover:bg-neutral-200/60'
+                  }`}
               >
                 <Icon
                   className={`w-3.5 h-3.5 ${isSelected ? 'text-black stroke-[2.5]' : 'text-neutral-500'}`}
                 />
-                <span>{agent.name}</span>
+                <span className="whitespace-nowrap">{agent.name}</span>
               </button>
             );
           })}

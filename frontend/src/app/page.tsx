@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import dynamic from 'next/dynamic';
 import { Navbar } from '@/components/sections/Navbar';
 import { Hero } from '@/components/sections/Hero';
 import { ServicesStatsGrid } from '@/components/sections/ServicesStatsGrid';
@@ -16,7 +17,12 @@ import CustomerReviews from '@/components/sections/CustomerReviews';
 import { ClientLogos } from '@/components/sections/ClientLogos';
 import { InfiniteMarquee } from '@/components/sections/InfiniteMarquee';
 import { Footer } from '@/components/sections/Footer';
-import { BookCallModal } from '@/components/modals/BookCallModal';
+
+// Code-split BookCallModal so it loads asynchronously on demand
+const BookCallModal = dynamic(
+  () => import('@/components/modals/BookCallModal').then((mod) => mod.BookCallModal),
+  { ssr: false }
+);
 
 export default function HomePage() {
   const [isBookModalOpen, setIsBookModalOpen] = useState(false);

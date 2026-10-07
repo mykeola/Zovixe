@@ -12,19 +12,29 @@ export const NetworkGraph: React.FC = () => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    // We want the canvas to fill its parent
+    let isVisible = true;
+    let animationFrameId: number;
+
+    // Canvas size
     let width = canvas.parentElement?.clientWidth || window.innerWidth;
     let height = canvas.parentElement?.clientHeight || window.innerHeight;
     canvas.width = width;
     canvas.height = height;
 
+    // Mobile vs Desktop particle budget
+    const getParticleCount = (w: number, h: number) => {
+      if (w < 640) return 22; // Smooth 60fps on mobile
+      if (w < 1024) return 40;
+      return Math.min(Math.floor((w * h) / 14000), 65);
+    };
+
+    let particleCount = getParticleCount(width, height);
     let particles: Particle[] = [];
-    const particleCount = Math.min(Math.floor((width * height) / 8000), 150);
 
     const mouse = {
       x: width / 2,
       y: height / 2,
-      radius: 180
+      radius: width < 640 ? 120 : 180,
     };
 
     const handleMouseMove = (e: MouseEvent) => {
@@ -33,7 +43,7 @@ export const NetworkGraph: React.FC = () => {
       mouse.y = e.clientY - rect.top;
     };
 
-    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mousemove', handleMouseMove, { passive: true });
 
     class Particle {
       x: number;
@@ -45,8 +55,8 @@ export const NetworkGraph: React.FC = () => {
       constructor() {
         this.x = Math.random() * width;
         this.y = Math.random() * height;
-        this.vx = (Math.random() - 0.5) * 0.8;
-        this.vy = (Math.random() - 0.5) * 0.8;
+        this.vx = (Math.random() - 0.5) * 0.7;
+        this.vy = (Math.random() - 0.5) * 0.7;
         this.size = Math.random() * 2 + 1;
       }
 
@@ -54,7 +64,7 @@ export const NetworkGraph: React.FC = () => {
         if (!ctx) return;
         ctx.beginPath();
         ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(10, 10, 10, 0.25)'; // Dark brand color for visibility
+        ctx.fillStyle = 'rgba(10, 10, 10, 0.22)';
         ctx.fill();
       }
 
@@ -76,24 +86,25 @@ export const NetworkGraph: React.FC = () => {
       }
     }
 
-    let animationFrameId: number;
-
     function animate() {
-      if (!ctx) return;
+      if (!isVisible || !ctx) return;
+
       ctx.clearRect(0, 0, width, height);
+
+      const maxDist = width < 640 ? 90 : 120;
 
       for (let i = 0; i < particles.length; i++) {
         particles[i].update();
 
         // Connect particles to each other
-        for (let j = i; j < particles.length; j++) {
+        for (let j = i + 1; j < particles.length; j++) {
           const dx = particles[i].x - particles[j].x;
           const dy = particles[i].y - particles[j].y;
           const distance = Math.sqrt(dx * dx + dy * dy);
 
-          if (distance < 120) {
+          if (distance < maxDist) {
             ctx.beginPath();
-            ctx.strokeStyle = `rgba(10, 10, 10, ${(1 - distance / 120) * 0.15})`;
+            ctx.strokeStyle = `rgba(10, 10, 10, ${(1 - distance / maxDist) * 0.14})`;
             ctx.lineWidth = 0.8;
             ctx.moveTo(particles[i].x, particles[i].y);
             ctx.lineTo(particles[j].x, particles[j].y);
@@ -108,25 +119,65 @@ export const NetworkGraph: React.FC = () => {
 
         if (distanceMouse < mouse.radius) {
           ctx.beginPath();
-          ctx.strokeStyle = `rgba(245, 197, 24, ${(1 - distanceMouse / mouse.radius) * 0.8})`;
-          ctx.lineWidth = 1.2;
+          ctx.strokeStyle = `rgba(245, 197, 24, ${(1 - distanceMouse / mouse.radius) * 0.75})`;
+          ctx.lineWidth = 1.1;
           ctx.moveTo(particles[i].x, particles[i].y);
           ctx.lineTo(mouse.x, mouse.y);
           ctx.stroke();
         }
       }
+
       animationFrameId = requestAnimationFrame(animate);
     }
 
     init();
-    animate();
+    animationFrameId = requestAnimationFrame(animate);
 
+    // Pause animation when scrolled off-screen to save battery and GPU cycles
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            if (!isVisible) {
+              isVisible = true;
+              animationFrameId = requestAnimationFrame(animate);
+            }
+          } else {
+            isVisible = false;
+            cancelAnimationFrame(animationFrameId);
+          }
+        });
+      },
+      { threshold: 0.05 }
+    );
+
+    observer.observe(canvas);
+
+    // Pause animation when browser tab is backgrounded
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        isVisible = false;
+        cancelAnimationFrame(animationFrameId);
+      } else {
+        isVisible = true;
+        animationFrameId = requestAnimationFrame(animate);
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    // Resize handler
+    let resizeTimer: NodeJS.Timeout;
     const handleResize = () => {
-      width = canvas.parentElement?.clientWidth || window.innerWidth;
-      height = canvas.parentElement?.clientHeight || window.innerHeight;
-      canvas.width = width;
-      canvas.height = height;
-      init();
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        width = canvas.parentElement?.clientWidth || window.innerWidth;
+        height = canvas.parentElement?.clientHeight || window.innerHeight;
+        canvas.width = width;
+        canvas.height = height;
+        particleCount = getParticleCount(width, height);
+        mouse.radius = width < 640 ? 120 : 180;
+        init();
+      }, 150);
     };
 
     window.addEventListener('resize', handleResize);
@@ -134,7 +185,10 @@ export const NetworkGraph: React.FC = () => {
     return () => {
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('resize', handleResize);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      observer.disconnect();
       cancelAnimationFrame(animationFrameId);
+      clearTimeout(resizeTimer);
     };
   }, []);
 
@@ -145,3 +199,4 @@ export const NetworkGraph: React.FC = () => {
     />
   );
 };
+

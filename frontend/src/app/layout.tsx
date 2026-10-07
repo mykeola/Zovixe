@@ -2,18 +2,25 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "AI Consulting & Systems Architecture for Growing Businesses | Zovixe Digital Studio",
+  title: "AI Consulting, Systems Architecture & FDE for Growing Brands | Zovixe Digital Studio",
   description:
-    "We build repeatable AI frameworks and automated systems for service-based businesses and startups. Eliminate operational bottlenecks in sales, onboarding, and support.",
+    "We build repeatable AI frameworks & automated systems for service-based brands and startups. Eliminate operational bottlenecks in sales, onboarding, and support.",
   keywords: [
     "AI Consulting",
     "Systems Architecture",
     "Business Automation",
     "Workflow Optimization",
     "Zovixe Digital Studio",
+    "Forward Deployed Engineer",
+    "Website Development",
   ],
+  icons: {
+    icon: '/images/zovixe-icon.webp',
+    shortcut: '/images/zovixe-icon.webp',
+    apple: '/images/zovixe-icon.webp',
+  },
   openGraph: {
-    title: "AI Consulting & Systems Architecture for Growing Businesses | Zovixe Digital Studio",
+    title: "AI Consulting, Systems Architecture & FDE for Growing Businesses | Zovixe Digital Studio",
     description:
       "We build repeatable AI frameworks and automated systems for service-based businesses and startups. Eliminate operational bottlenecks in sales, onboarding, and support.",
     type: "website",
