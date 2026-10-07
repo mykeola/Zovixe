@@ -57,14 +57,14 @@ final class AgentApiTest extends TestCase
         ]);
 
         // Get providers
-        $response = $this->actingAs($admin)->getJson('/api/admin/agent/providers');
+        $response = $this->actingAs($admin)->getJson('/api/v1/admin/agent/providers');
         $response->assertStatus(200)
             ->assertJson([
                 'success' => true,
             ]);
 
         // Update provider
-        $updateRes = $this->actingAs($admin)->postJson('/api/admin/agent/providers/gemini', [
+        $updateRes = $this->actingAs($admin)->postJson('/api/v1/admin/agent/providers/gemini', [
             'model' => 'gemini-1.5-pro',
             'temperature' => 0.4,
             'is_active' => true,
