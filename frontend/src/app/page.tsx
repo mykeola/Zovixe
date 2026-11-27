@@ -10,6 +10,7 @@ import { WhyUsSection } from '@/components/sections/WhyUsSection';
 import { WhyFdeComparisonSection } from '@/components/sections/WhyFdeComparisonSection';
 import { ModelPartnersSection } from '@/components/sections/ModelPartnersSection';
 import { ProductionAgentsSection } from '@/components/sections/ProductionAgentsSection';
+import { TeardownsShowcaseSection } from '@/components/sections/TeardownsShowcaseSection';
 import { EngagementModelsSection } from '@/components/sections/EngagementModelsSection';
 import { AboutSection } from '@/components/sections/AboutSection';
 import { PortfolioSection } from '@/components/sections/PortfolioSection';
@@ -69,6 +70,9 @@ export default function HomePage() {
 
       {/* 8. 10 Production-Ready AI Agents Interactive Catalog */}
       <ProductionAgentsSection onBookCallClick={(agent) => handleOpenBookModal(agent || 'Enterprise AI Implementation')} />
+
+      {/* 8b. Interactive Workflow Teardowns (Client Onboarding & RFP Proposals) */}
+      <TeardownsShowcaseSection />
 
       {/* 9. Flexible Engagement Models (Dedicated FDE, Project Pods, Startup Accelerator) */}
       <EngagementModelsSection onBookCallClick={(model) => handleOpenBookModal(model || 'Forward Deployed Engineering')} />

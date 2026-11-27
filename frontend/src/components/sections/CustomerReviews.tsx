@@ -7,9 +7,10 @@ import React, {
   useMemo,
   useCallback,
 } from 'react';
-import { ArrowUpRight, Star, ArrowLeft, ArrowRight, Quote } from 'lucide-react';
+import { Star, ArrowLeft, ArrowRight, Quote } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BlurText } from '@/components/ui/BlurText';
+import { SectionDivider } from '@/components/ui/SectionDivider';
 
 const testimonialsData = [
   {
@@ -236,10 +237,7 @@ export default function CustomerReviews() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center relative z-10">
           {/* Left Column */}
           <div className="lg:col-span-5 space-y-6">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-stone-200 text-xs font-medium">
-              <span>Reviews</span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-stone-400" />
-            </div>
+            <SectionDivider label="Reviews" theme="dark" align="left" />
 
             <h2 className="font-serif-accent text-4xl sm:text-5xl font-normal text-white tracking-tight leading-tight">
               What our <br />

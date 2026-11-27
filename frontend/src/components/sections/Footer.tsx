@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import { Button } from '@/components/ui/Button';
 
 interface FooterProps {
@@ -45,17 +46,25 @@ export const Footer: React.FC<FooterProps> = ({ onBookCallClick }) => {
         </div>
 
         {/* Bottom Nav & Legal */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-6 text-xs text-neutral-500">
-          <div className="flex items-center gap-6">
-            <a href="#why-us" className="hover:text-white transition-colors">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-6 text-xs text-neutral-500">
+          <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-5 gap-y-2">
+            <Link href="/#why-us" className="hover:text-white transition-colors">
               Why Us
-            </a>
-            <a href="#about-us" className="hover:text-white transition-colors">
+            </Link>
+            <Link href="/#about-us" className="hover:text-white transition-colors">
               About Us
-            </a>
-            <a href="#portfolio" className="hover:text-white transition-colors">
+            </Link>
+            <Link href="/#portfolio" className="hover:text-white transition-colors">
               Portfolio
-            </a>
+            </Link>
+            <span className="hidden sm:inline-block h-3 w-px bg-neutral-800" aria-hidden="true" />
+            <Link href="/teardown/client-onboarding" className="hover:text-[#F5C518] transition-colors">
+              Onboarding Teardown
+            </Link>
+            <Link href="/teardown/proposal" className="hover:text-[#F5C518] transition-colors">
+              Proposal Teardown
+            </Link>
+            <span className="hidden sm:inline-block h-3 w-px bg-neutral-800" aria-hidden="true" />
             <a href="mailto:hello@zovixe.com" className="hover:text-white transition-colors">
               hello@zovixe.com
             </a>

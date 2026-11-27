@@ -3,6 +3,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Sparkles, Brain, Zap } from 'lucide-react';
+import { SectionDivider } from '@/components/ui/SectionDivider';
 
 export const ModelPartnersSection: React.FC = () => {
   const partners = [
@@ -51,10 +52,9 @@ export const ModelPartnersSection: React.FC = () => {
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true, margin: '-60px' }}
             transition={{ duration: 0.5, ease: 'easeOut' }}
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F5C518]/15 border border-[#F5C518]/50 text-black text-xs sm:text-sm font-bold mb-6 shadow-2xs"
+            className="mb-6"
           >
-            <Sparkles className="w-3.5 h-3.5 fill-[#F5C518] text-black" />
-            <span>Model-Agnostic AI Implementation Partner</span>
+            <SectionDivider label="Model-Agnostic AI Implementation Partner" />
           </motion.div>
 
           <motion.h2

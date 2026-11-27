@@ -3,6 +3,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Check, X } from 'lucide-react';
+import { SectionDivider } from '@/components/ui/SectionDivider';
 
 export const WhyFdeComparisonSection: React.FC = () => {
   const comparisonRows = [
@@ -87,6 +88,7 @@ export const WhyFdeComparisonSection: React.FC = () => {
       <div className="max-w-5xl mx-auto">
         {/* Header */}
         <div className="text-center max-w-2xl mx-auto mb-12 sm:mb-16">
+          <SectionDivider label="Capability Matrix" className="mb-5" />
           <motion.h2
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}

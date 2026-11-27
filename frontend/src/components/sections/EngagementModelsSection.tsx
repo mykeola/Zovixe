@@ -3,6 +3,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Code, Layers, Rocket, ArrowRight } from 'lucide-react';
+import { SectionDivider } from '@/components/ui/SectionDivider';
 
 interface EngagementModelsSectionProps {
   onBookCallClick?: (modelName?: string) => void;
@@ -64,6 +65,7 @@ export const EngagementModelsSection: React.FC<EngagementModelsSectionProps> = (
       <div className="max-w-6xl mx-auto relative z-10">
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-14 sm:mb-16">
+          <SectionDivider label="Engagement Models" className="mb-5" />
           <motion.h2
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}

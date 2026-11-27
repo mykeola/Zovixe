@@ -3,6 +3,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { AlertTriangle, Users, X, Check } from 'lucide-react';
+import { SectionDivider } from '@/components/ui/SectionDivider';
 
 interface HiringHardSectionProps {
   onBookCallClick?: () => void;
@@ -30,6 +31,7 @@ export const HiringHardSection: React.FC<HiringHardSectionProps> = ({ onBookCall
       <div className="max-w-5xl mx-auto">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-14 sm:mb-16">
+          <SectionDivider label="Deployment Velocity" className="mb-5" />
           <motion.h2
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}

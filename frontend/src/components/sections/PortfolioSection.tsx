@@ -6,6 +6,7 @@ import { Project, ProjectCategory } from '@/types';
 import { siteData } from '@/data/siteData';
 import { apiClient } from '@/lib/api-client';
 import { ArrowUpRight } from 'lucide-react';
+import { SectionDivider } from '@/components/ui/SectionDivider';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const CATEGORIES: { key: ProjectCategory; label: string }[] = [
@@ -84,6 +85,7 @@ export const PortfolioSection: React.FC = () => {
         transition={{ duration: 0.8, ease: "easeOut" }}
         className="text-center max-w-2xl mx-auto mb-10 sm:mb-12"
       >
+        <SectionDivider label="Selected Case Studies" className="mb-5" />
         <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-[#0A0A0A]">
           Incredible projects we have worked on
         </h2>

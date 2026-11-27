@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { Button } from '@/components/ui/Button';
 import { Menu, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -24,8 +25,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onBookCallClick }) => {
     <header className="fixed top-4 sm:top-5 inset-x-0 z-40 flex flex-col items-center px-3 sm:px-4 pointer-events-none">
       <nav className="pointer-events-auto flex items-center justify-between gap-3 sm:gap-6 bg-[#0A0A0A] text-white px-4 sm:px-6 py-2.5 rounded-full border border-neutral-800/90 shadow-2xl backdrop-blur-md max-w-2xl w-full transition-all duration-300">
         {/* Brand logo & wordmark */}
-        <a
-          href="#"
+        <Link
+          href="/"
           className="flex items-center gap-2 sm:gap-2.5 text-sm sm:text-base md:text-lg font-bold tracking-tight text-white hover:text-[#F5C518] transition-colors truncate flex-shrink-0 group"
         >
           <img
@@ -40,22 +41,22 @@ export const Navbar: React.FC<NavbarProps> = ({ onBookCallClick }) => {
             <span>Zovixe</span>
             <span className="hidden sm:inline text-neutral-400 font-normal"> Digital Studio</span>
           </span>
-        </a>
+        </Link>
 
         {/* Center navigation links for desktop */}
         <div className="hidden md:flex items-center gap-6 text-xs md:text-sm font-normal text-neutral-300">
-          <a href="#why-us" className="hover:text-white transition-colors">
+          <Link href="/#why-us" className="hover:text-white transition-colors">
             Why Us
-          </a>
-          <a href="#about-us" className="hover:text-white transition-colors">
+          </Link>
+          <Link href="/#about-us" className="hover:text-white transition-colors">
             About Us
-          </a>
-          <a href="#portfolio" className="hover:text-white transition-colors">
+          </Link>
+          <Link href="/#portfolio" className="hover:text-white transition-colors">
             Portfolio
-          </a>
-          <a href="/blog" className="hover:text-[#F5C518] transition-colors">
+          </Link>
+          <Link href="/blog" className="hover:text-[#F5C518] transition-colors">
             Blog
-          </a>
+          </Link>
         </div>
 
         {/* Right CTA and Mobile Hamburger */}
@@ -92,34 +93,34 @@ export const Navbar: React.FC<NavbarProps> = ({ onBookCallClick }) => {
             transition={{ duration: 0.2, ease: 'easeOut' }}
             className="pointer-events-auto md:hidden mt-2 w-full max-w-xs bg-[#111111] border border-neutral-800 text-white rounded-2xl p-4 shadow-xl flex flex-col gap-3 text-sm backdrop-blur-lg"
           >
-            <a
-              href="#why-us"
+            <Link
+              href="/#why-us"
               onClick={closeMobileMenu}
               className="py-1.5 px-3 rounded-lg hover:bg-neutral-800/60 hover:text-[#F5C518] transition-colors"
             >
               Why Us
-            </a>
-            <a
-              href="#about-us"
+            </Link>
+            <Link
+              href="/#about-us"
               onClick={closeMobileMenu}
               className="py-1.5 px-3 rounded-lg hover:bg-neutral-800/60 hover:text-[#F5C518] transition-colors"
             >
               About Us
-            </a>
-            <a
-              href="#portfolio"
+            </Link>
+            <Link
+              href="/#portfolio"
               onClick={closeMobileMenu}
               className="py-1.5 px-3 rounded-lg hover:bg-neutral-800/60 hover:text-[#F5C518] transition-colors"
             >
               Portfolio
-            </a>
-            <a
+            </Link>
+            <Link
               href="/blog"
               onClick={closeMobileMenu}
               className="py-1.5 px-3 rounded-lg hover:bg-neutral-800/60 text-[#F5C518] font-medium transition-colors"
             >
               Blog
-            </a>
+            </Link>
           </motion.div>
         )}
       </AnimatePresence>

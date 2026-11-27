@@ -9,6 +9,7 @@ import { Footer } from '@/components/sections/Footer';
 import { InfiniteMarquee } from '@/components/sections/InfiniteMarquee';
 import { BookCallModal } from '@/components/modals/BookCallModal';
 import { BlurText } from '@/components/ui/BlurText';
+import { SectionDivider } from '@/components/ui/SectionDivider';
 import { motion } from 'framer-motion';
 import { ArrowUpRight, Clock, Calendar, Sparkles } from 'lucide-react';
 
@@ -62,10 +63,9 @@ export default function BlogIndexPage() {
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
-          className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#ECECE8] text-xs font-semibold text-[#0A0A0A] shadow-sm mb-6"
+          className="w-full mb-6"
         >
-          <span className="w-2 h-2 rounded-full bg-[#F5C518] animate-pulse" />
-          <span>Perspectives & Engineering Insights</span>
+          <SectionDivider label="Perspectives & Engineering Insights" />
         </motion.div>
 
         {/* Main Headline */}
